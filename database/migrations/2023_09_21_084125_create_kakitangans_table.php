@@ -19,7 +19,7 @@ return new class extends Migration
             $table->foreignId('jabatanId')->constrained('jabatans', 'id');
             $table->foreignId('unitId')->constrained('units', 'id');
             $table->string('namaKakitangan');
-            $table->string('jawatan');
+            $table->string('jawatanKakitangan');
             $table->timestamps();
         });
     }

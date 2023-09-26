@@ -15,43 +15,43 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $firstUser = User::create([
-            'idStaff' => '48276',
-            'namaStaff' => 'Amirah binti Abdullah',
-            'emel' => 'amirah.abdullah@aim.gov.my',
-            'password' => Hash::make('jadhistory'),
-            'status' => 'tangguh',
+            'idAuditor' => '48276',
+            'namaAuditor' => 'Amirah binti Abdullah',
+            'emelAuditor' => 'amirah.abdullah@aim.gov.my',
+            'passwordAuditor' => Hash::make('jadhistory'),
+            'statusAuditor' => 'tangguh',
         ]);
 
         $secondUser = User::create([
-            'idStaff' => '15390',
-            'namaStaff' => 'Nurul Aminah binti Ismail',
-            'emel' => 'nurul.aminahismail@aim.gov.my',
-            'password' => Hash::make('jadhistory'),
-            'status' => 'benar',
+            'idAuditor' => '15390',
+            'namaAuditor' => 'Nurul Aminah binti Ismail',
+            'emelAuditor' => 'nurul.aminahismail@aim.gov.my',
+            'passwordAuditor' => Hash::make('jadhistory'),
+            'statusAuditor' => 'benar',
         ]);
 
         $thirdUser = User::create([
-            'idStaff' => '86742',
-            'namaStaff' => 'Faisal bin Mahmood',
-            'emel' => 'faisal.mahmood@aim.gov.my',
-            'password' => Hash::make('jadhistory'),
-            'status' => 'sekat',
+            'idAuditor' => '86742',
+            'namaAuditor' => 'Faisal bin Mahmood',
+            'emelAuditor' => 'faisal.mahmood@aim.gov.my',
+            'passwordAuditor' => Hash::make('jadhistory'),
+            'statusAuditor' => 'sekat',
         ]);
 
         $fourthUser = User::create([
-            'idStaff' => '29518',
-            'namaStaff' => 'Hafizah binti Mohd Hassan',
-            'emel' => 'hafizah.mohdhassan@aim.gov.my',
-            'password' => Hash::make('jadhistory'),
-            'status' => 'tangguh',
+            'idAuditor' => '29518',
+            'namaAuditor' => 'Hafizah binti Mohd Hassan',
+            'emelAuditor' => 'hafizah.mohdhassan@aim.gov.my',
+            'passwordAuditor' => Hash::make('jadhistory'),
+            'statusAuditor' => 'tangguh',
         ]);
 
         $fifthUser = User::create([
-            'idStaff' => '48273',
-            'namaStaff' => 'Azman bin Zainal',
-            'emel' => 'azmanzainal@am.gov.my',
-            'password' => Hash::make('jadhistory'),
-            'status' =>'benar',
+            'idAuditor' => '48273',
+            'namaAuditor' => 'Azman bin Zainal',
+            'emelAuditor' => 'azmanzainal@am.gov.my',
+            'passwordAuditor' => Hash::make('jadhistory'),
+            'statusAuditor' =>'benar',
         ]);
     }
 }

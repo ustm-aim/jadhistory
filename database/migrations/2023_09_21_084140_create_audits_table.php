@@ -18,10 +18,10 @@ return new class extends Migration
             $table->foreignId('skopKriteriaId')->constrained('skop_kriterias', 'id');
             $table->foreignId('skopSemakanId')->constrained('skop_semakans', 'id');
             $table->foreignId('kriteriaKetidakpatuhanId')->constrained('kriteria_ketidakpatuhans', 'id');
-            $table->string('risiko');
+            $table->string('risikoAudit');
             $table->year('tahunAudit');
             $table->string('tajukAudit');
-            $table->string('catatan');
+            $table->string('catatanAudit');
             $table->timestamps();
         });
     }

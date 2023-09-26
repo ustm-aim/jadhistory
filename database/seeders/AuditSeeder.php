@@ -19,10 +19,10 @@ class AuditSeeder extends Seeder
             'skopKriteriaId' => '1',
             'skopSemakanId' => '1',
             'kriteriaKetidakpatuhanId' => '1',
-            'risiko' => 'Fraud',
+            'risikoAudit' => 'Fraud',
             'tahunAudit' => '2022',
             'tajukAudit' => 'Tajuk',
-            'catatan' => 'Catatan',
+            'catatanAudit' => 'Catatan',
         ]);
     }
 }

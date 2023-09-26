@@ -15,9 +15,9 @@ class Audit extends Model
         'skopKriteriaId',
         'skopSemakanId',
         'kriteriaKetidakpatuhanId',
-        'risiko',
+        'risikoAudit',
         'tahunAudit',
         'tajukAudit',
-        'catatan',
+        'catatanAudit',
     ];
 }

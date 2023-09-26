@@ -20,7 +20,7 @@ class KakitanganSeeder extends Seeder
             'jabatanId' => '1',
             'unitId' => '1',
             'namaKakitangan' => 'Nik Dian binti Abdul Halim',
-            'jawatan' => 'PA',
+            'jawatanKakitangan' => 'PA',
         ]);
     }
 }

@@ -16,6 +16,6 @@ class Kakitangan extends Model
         'jabatanId',
         'unitId',
         'namaKakitangan',
-        'jawatan',
+        'jawatanKakitangan',
     ];
 }
