@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Bahagian;
 
 class BahagianController extends Controller
 {
@@ -11,15 +12,9 @@ class BahagianController extends Controller
      */
     public function index()
     {
-        //
-    }
+        $bahagians = Bahagian::all();
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        return response()->json($bahagians);
     }
 
     /**
@@ -27,21 +22,21 @@ class BahagianController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'namaBahagian' => ['required', 'string', 'max:255'],
+        ]);
+
+        $bahagian = Bahagian::create([
+            'namaBahagian' => $request->namaBahagian,
+        ]);
+
+        return response()->json(['message' => 'Bahagian Berjaya Ditambah', 'data' => $bahagian], 200);
     }
 
     /**
      * Display the specified resource.
      */
     public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
     {
         //
     }

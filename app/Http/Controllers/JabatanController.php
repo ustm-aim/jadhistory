@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Jabatan;
 
 class JabatanController extends Controller
 {
@@ -11,15 +12,9 @@ class JabatanController extends Controller
      */
     public function index()
     {
-        //
-    }
+        $jabatans = Jabatan::with('bahagian')->get();
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        return response()->json($jabatans);
     }
 
     /**
@@ -27,21 +22,23 @@ class JabatanController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'pilihBahagianId' => ['required'], // FK - bahagianId
+            'namaJabatan' => ['required', 'string', 'max:255'],
+        ]);
+
+        $jabatan = Jabatan::create([
+            'bahagianId' => $request->pilihBahagianId, // FK - bahagianId
+            'namaJabatan' => $request->namaJabatan,
+        ]);
+
+        return response()->json(['message' => 'Jabatan Berjaya Ditambah', 'data' => $jabatan], 200);
     }
 
     /**
      * Display the specified resource.
      */
     public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
     {
         //
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Cawangan;
 
 class CawanganController extends Controller
 {
@@ -11,15 +12,9 @@ class CawanganController extends Controller
      */
     public function index()
     {
-        //
-    }
+        $cawangans = Cawangan::with('wilayah')->get();
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        return response()->json($cawangans);
     }
 
     /**
@@ -27,21 +22,23 @@ class CawanganController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'pilihWilayahId' => ['required'], // FK - WilayahId
+            'namaCawangan' => ['required', 'string', 'max:255'],
+        ]);
+
+        $cawangan = Cawangan::create([
+            'wilayahId' => $request->pilihWilayahId, // FK - wilayahId
+            'namaCawangan' => $request->namaCawangan,
+        ]);
+
+        return response()->json(['message' => 'Cawangan Berjaya Ditambah', 'data' => $cawangan], 200);
     }
 
     /**
      * Display the specified resource.
      */
     public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
     {
         //
     }

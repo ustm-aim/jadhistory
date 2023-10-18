@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\SkopKriteria;
 
 class SkopKriteriaController extends Controller
 {
@@ -11,15 +12,9 @@ class SkopKriteriaController extends Controller
      */
     public function index()
     {
-        //
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        $skopKriterias = SkopKriteria::all();
+        
+        return response()->json($skopKriterias);
     }
 
     /**
@@ -34,14 +29,6 @@ class SkopKriteriaController extends Controller
      * Display the specified resource.
      */
     public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
     {
         //
     }

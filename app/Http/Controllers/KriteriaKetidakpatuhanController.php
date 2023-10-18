@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\KriteriaKetidakpatuhan;
 
 class KriteriaKetidakpatuhanController extends Controller
 {
@@ -11,15 +12,9 @@ class KriteriaKetidakpatuhanController extends Controller
      */
     public function index()
     {
-        //
-    }
+        $kriteriaKetidakpatuhans = KriteriaKetidakpatuhan::with('skopKriteria')->get();
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        return response()->json($kriteriaKetidakpatuhans);
     }
 
     /**
@@ -34,14 +29,6 @@ class KriteriaKetidakpatuhanController extends Controller
      * Display the specified resource.
      */
     public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
     {
         //
     }

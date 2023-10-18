@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Unit;
 
 class UnitController extends Controller
 {
@@ -11,15 +12,9 @@ class UnitController extends Controller
      */
     public function index()
     {
-        //
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        $units = Unit::with('bahagian', 'jabatan')->get();
+        
+        return response()->json($units);
     }
 
     /**
@@ -27,7 +22,19 @@ class UnitController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'pilihBahagianId' => ['required'], // FK - bahagianId
+            'pilihJabatanId' => ['required'], // FK - jabatanId
+            'namaUnit' => ['required', 'string', 'max:255'],
+        ]);
+
+        $unit = Unit::create([
+            'bahagianId' => $request->pilihBahagianId, // FK - bahagianId
+            'jabatanId' => $request->pilihBahagianId, // FK - bahagianId
+            'namaUnit' => $request->namaUnit,
+        ]);
+
+        return response()->json(['message' => 'Jabatan Berjaya Ditambah', 'data' => $unit], 200);
     }
 
     /**
@@ -39,19 +46,11 @@ class UnitController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      */
     public function update(Request $request, string $id)
     {
-        //
+        
     }
 
     /**

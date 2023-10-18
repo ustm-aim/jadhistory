@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Wilayah;
 
 class WilayahController extends Controller
 {
@@ -11,15 +12,9 @@ class WilayahController extends Controller
      */
     public function index()
     {
-        //
-    }
+        $wilayahs = Wilayah::all();
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        return response()->json($wilayahs);
     }
 
     /**
@@ -27,21 +22,21 @@ class WilayahController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'namaWilayah' => ['required', 'string', 'max:255'],
+        ]);
+
+        $wilayah = Wilayah::create([
+            'namaWilayah' => $request->namaWilayah,
+        ]);
+
+        return response()->json(['message' => 'Wilayah Berjaya Ditambah', 'data' => $wilayah], 200);
     }
 
     /**
      * Display the specified resource.
      */
     public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
     {
         //
     }

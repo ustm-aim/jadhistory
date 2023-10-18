@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Unit extends Model
 {
@@ -14,4 +15,20 @@ class Unit extends Model
         'jabatanId',
         'namaUnit',
     ];
+
+    /**
+     * Get the bahagian that owns the kriteria ketidakpatuhan.
+    */
+    public function bahagian(): BelongsTo
+    {
+        return $this->belongsTo(Bahagian::class, 'bahagianId', 'id');
+    }
+
+    /**
+     * Get the bahagian that owns the kriteria ketidakpatuhan.
+    */
+    public function jabatan(): BelongsTo
+    {
+        return $this->belongsTo(Jabatan::class, 'jabatanId', 'id');
+    }
 }
