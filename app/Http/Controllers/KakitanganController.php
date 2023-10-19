@@ -12,7 +12,7 @@ class KakitanganController extends Controller
      */
     public function index()
     {
-        $kakitangans = Kakitangan::all();
+        $kakitangans = Kakitangan::paginate(10);
 
         return response()->json($kakitangans);
     }
@@ -26,8 +26,8 @@ class KakitanganController extends Controller
             'namaWilayah' => ['required', 'string', 'max:255'],
         ]);
 
-        $wilayah = Wilayah::create([
-            'namaWilayah' => $request->namaWilayah,
+        $wilayah = Kakitangan::create([
+            'namaKakitangan' => $request->namaWilayah,
         ]);
 
         return response()->json(['message' => 'Wilayah Berjaya Ditambah', 'data' => $wilayah], 200);

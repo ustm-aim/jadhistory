@@ -12,7 +12,7 @@ class UnitController extends Controller
      */
     public function index()
     {
-        $units = Unit::with('bahagian', 'jabatan')->get();
+        $units = Unit::with('bahagian', 'jabatan')->paginate(10);
         
         return response()->json($units);
     }

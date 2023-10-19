@@ -12,7 +12,7 @@ class CawanganController extends Controller
      */
     public function index()
     {
-        $cawangans = Cawangan::with('wilayah')->get();
+        $cawangans = Cawangan::with('wilayah')->paginate(10);
 
         return response()->json($cawangans);
     }

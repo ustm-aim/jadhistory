@@ -12,7 +12,7 @@ class KriteriaKetidakpatuhanController extends Controller
      */
     public function index()
     {
-        $kriteriaKetidakpatuhans = KriteriaKetidakpatuhan::with('skopKriteria')->get();
+        $kriteriaKetidakpatuhans = KriteriaKetidakpatuhan::with('skopKriteria')->paginate(10);
 
         return response()->json($kriteriaKetidakpatuhans);
     }

@@ -12,7 +12,7 @@ class SkopKriteriaController extends Controller
      */
     public function index()
     {
-        $skopKriterias = SkopKriteria::all();
+        $skopKriterias = SkopKriteria::paginate(10);
         
         return response()->json($skopKriterias);
     }
