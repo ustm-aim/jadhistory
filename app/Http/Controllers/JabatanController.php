@@ -23,12 +23,12 @@ class JabatanController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'pilihBahagianId' => ['required'], // FK - bahagianId
+            'bahagianId' => ['required'],
             'namaJabatan' => ['required', 'string', 'max:255'],
         ]);
 
         $jabatan = Jabatan::create([
-            'bahagianId' => $request->pilihBahagianId, // FK - bahagianId
+            'bahagianId' => $request->bahagianId,
             'namaJabatan' => $request->namaJabatan,
         ]);
 
@@ -57,5 +57,15 @@ class JabatanController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    /**
+     * Display bahagian data to the front end.
+    */
+    public function getJabatan()
+    {
+        $jabatans = Jabatan::all();
+
+        return response()->json($jabatans);
     }
 }

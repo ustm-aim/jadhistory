@@ -23,18 +23,18 @@ class UnitController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'pilihBahagianId' => ['required'], // FK - bahagianId
-            'pilihJabatanId' => ['required'], // FK - jabatanId
+            'bahagianId' => ['required'],
+            'jabatanId' => ['required'],
             'namaUnit' => ['required', 'string', 'max:255'],
         ]);
 
         $unit = Unit::create([
-            'bahagianId' => $request->pilihBahagianId, // FK - bahagianId
-            'jabatanId' => $request->pilihBahagianId, // FK - bahagianId
+            'bahagianId' => $request->bahagianId,
+            'jabatanId' => $request->jabatanId,
             'namaUnit' => $request->namaUnit,
         ]);
 
-        return response()->json(['message' => 'Jabatan Berjaya Ditambah', 'data' => $unit], 200);
+        return response()->json(['message' => 'Unit Berjaya Ditambah', 'data' => $unit], 200);
     }
 
     /**

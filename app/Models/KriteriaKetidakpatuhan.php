@@ -12,7 +12,7 @@ class KriteriaKetidakpatuhan extends Model
 
     protected $fillable = [
         'skopKriteriaId',
-        'kodKriteria',
+        'kodKriteriaKetidakpatuhan',
         'namaKriteriaKetidakpatuhan',
     ];
 

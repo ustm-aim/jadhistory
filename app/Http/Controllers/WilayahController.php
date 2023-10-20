@@ -56,4 +56,14 @@ class WilayahController extends Controller
     {
         //
     }
+
+    /**
+     * Display wilayah data to the front end.
+    */
+    public function getWilayah()
+    {
+        $wilayahs = Wilayah::all();
+
+        return response()->json($wilayahs);
+    }
 }

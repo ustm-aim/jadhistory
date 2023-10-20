@@ -56,4 +56,14 @@ class BahagianController extends Controller
     {
         //
     }
+
+    /**
+     * Display bahagian data to the front end.
+    */
+    public function getBahagian()
+    {
+        $bahagians = Bahagian::all();
+
+        return response()->json($bahagians);
+    }
 }

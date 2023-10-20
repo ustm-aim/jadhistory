@@ -22,15 +22,18 @@ class KakitanganController extends Controller
      */
     public function store(Request $request)
     {
+        // Perlu buat unique untuk id. Check existing dah ada ke belum
         $request->validate([
-            'namaWilayah' => ['required', 'string', 'max:255'],
+            'namaKakitangan' => ['required', 'string', 'max:255'],
+            'idKakitangan' => ['required', 'string', 'max:255'],
         ]);
 
-        $wilayah = Kakitangan::create([
-            'namaKakitangan' => $request->namaWilayah,
+        $kakitangan = Kakitangan::create([
+            'namaKakitangan' => $request->namaKakitangan,
+            'idKakitangan' => $request->idKakitangan,
         ]);
 
-        return response()->json(['message' => 'Wilayah Berjaya Ditambah', 'data' => $wilayah], 200);
+        return response()->json(['message' => 'Kakitangan Berjaya Ditambah', 'data' => $kakitangan], 200);
     }
 
     /**

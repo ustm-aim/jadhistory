@@ -23,12 +23,12 @@ class CawanganController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'pilihWilayahId' => ['required'], // FK - WilayahId
+            'wilayahId' => ['required'],
             'namaCawangan' => ['required', 'string', 'max:255'],
         ]);
 
         $cawangan = Cawangan::create([
-            'wilayahId' => $request->pilihWilayahId, // FK - wilayahId
+            'wilayahId' => $request->wilayahId,
             'namaCawangan' => $request->namaCawangan,
         ]);
 

@@ -22,7 +22,15 @@ class SkopKriteriaController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'namaSkopKriteria' => ['required', 'string', 'max:255'],
+        ]);
+
+        $skopKriteria = SkopKriteria::create([
+            'namaSkopKriteria' => $request->namaSkopKriteria,
+        ]);
+    
+        return response()->json(['message' => 'Skop Kriteria Berjaya Ditambah', 'data' => $skopKriteria], 200);
     }
 
     /**
@@ -47,5 +55,15 @@ class SkopKriteriaController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    /**
+     * Display skop kriteria data to the front end.
+    */
+    public function getSkopKriteria()
+    {
+        $skopKriterias = SkopKriteria::all();
+
+        return response()->json($skopKriterias);
     }
 }

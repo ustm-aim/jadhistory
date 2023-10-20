@@ -10,12 +10,13 @@ class Kakitangan extends Model
     use HasFactory;
 
     protected $fillable = [
-        'wilayahId',
-        'cawanganId',
-        'bahagianId',
-        'jabatanId',
-        'unitId',
+        // 'wilayahId',
+        // 'cawanganId',
+        // 'bahagianId',
+        // 'jabatanId',
+        // 'unitId',
         'namaKakitangan',
-        'jawatan',
+        'idKakitangan',
+        // 'jawatanKakitangan',
     ];
 }

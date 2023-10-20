@@ -22,7 +22,19 @@ class KriteriaKetidakpatuhanController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'skopKriteriaId' => ['required'],
+            'kodKriteriaKetidakpatuhan' => ['required', 'string', 'max:255'],
+            'namaKriteriaKetidakpatuhan' => ['required', 'string', 'max:255'],
+        ]);
+
+        $kriteriaKetidakpatuhan = KriteriaKetidakpatuhan::create([
+            'skopKriteriaId' => $request->skopKriteriaId,
+            'kodKriteriaKetidakpatuhan' => $request->kodKriteriaKetidakpatuhan,
+            'namaKriteriaKetidakpatuhan' => $request->namaKriteriaKetidakpatuhan,
+        ]);
+    
+        return response()->json(['message' => 'Kriteria Ketidakpatuhan Berjaya Ditambah', 'data' => $kriteriaKetidakpatuhan], 200);
     }
 
     /**
