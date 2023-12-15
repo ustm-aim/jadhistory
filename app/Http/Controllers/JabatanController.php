@@ -32,7 +32,7 @@ class JabatanController extends Controller
             'namaJabatan' => $request->namaJabatan,
         ]);
 
-        return response()->json(['message' => 'Jabatan Berjaya Ditambah', 'data' => $jabatan], 200);
+        return response()->json(['success' => 'Jabatan Berjaya Ditambah', 'data' => $jabatan], 200);
     }
 
     /**
