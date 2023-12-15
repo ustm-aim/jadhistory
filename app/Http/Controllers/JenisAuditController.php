@@ -30,7 +30,7 @@ class JenisAuditController extends Controller
             'namaJenisAudit' => $request->namaJenisAudit,
         ]);
 
-        return response()->json(['message' => 'Jenis Audit Berjaya Ditambah', 'data' => $jenisAudit], 200);
+        return response()->json(['success' => 'Jenis Audit Berjaya Ditambah', 'data' => $jenisAudit], 200);
     }
 
     /**
