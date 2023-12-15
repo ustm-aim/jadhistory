@@ -32,7 +32,7 @@ class CawanganController extends Controller
             'namaCawangan' => $request->namaCawangan,
         ]);
 
-        return response()->json(['message' => 'Cawangan Berjaya Ditambah', 'data' => $cawangan], 200);
+        return response()->json(['success' => 'Cawangan Berjaya Ditambah', 'data' => $cawangan], 200);
     }
 
     /**
