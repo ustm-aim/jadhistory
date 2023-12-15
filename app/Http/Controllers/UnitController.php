@@ -13,7 +13,7 @@ class UnitController extends Controller
     public function index()
     {
         $units = Unit::with('bahagian', 'jabatan')->paginate(10);
-        
+
         return response()->json($units);
     }
 
@@ -34,7 +34,7 @@ class UnitController extends Controller
             'namaUnit' => $request->namaUnit,
         ]);
 
-        return response()->json(['message' => 'Unit Berjaya Ditambah', 'data' => $unit], 200);
+        return response()->json(['success' => 'Unit Berjaya Ditambah', 'data' => $unit], 200);
     }
 
     /**
@@ -50,7 +50,7 @@ class UnitController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        
+
     }
 
     /**
