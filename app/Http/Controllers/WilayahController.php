@@ -30,7 +30,7 @@ class WilayahController extends Controller
             'namaWilayah' => $request->namaWilayah,
         ]);
 
-        return response()->json(['message' => 'Wilayah Berjaya Ditambah', 'data' => $wilayah], 200);
+        return response()->json(['success' => 'Wilayah Berjaya Ditambah', 'data' => $wilayah], 200);
     }
 
     /**
