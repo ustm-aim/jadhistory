@@ -13,7 +13,7 @@ class SkopKriteriaController extends Controller
     public function index()
     {
         $skopKriterias = SkopKriteria::paginate(10);
-        
+
         return response()->json($skopKriterias);
     }
 
@@ -29,8 +29,8 @@ class SkopKriteriaController extends Controller
         $skopKriteria = SkopKriteria::create([
             'namaSkopKriteria' => $request->namaSkopKriteria,
         ]);
-    
-        return response()->json(['message' => 'Skop Kriteria Berjaya Ditambah', 'data' => $skopKriteria], 200);
+
+        return response()->json(['success' => 'Skop Kriteria Berjaya Ditambah', 'data' => $skopKriteria], 200);
     }
 
     /**
