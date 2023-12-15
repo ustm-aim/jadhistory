@@ -30,7 +30,7 @@ class BahagianController extends Controller
             'namaBahagian' => $request->namaBahagian,
         ]);
 
-        return response()->json(['message' => 'Bahagian Berjaya Ditambah', 'data' => $bahagian], 200);
+        return response()->json(['success' => 'Bahagian Berjaya Ditambah', 'data' => $bahagian], 200);
     }
 
     /**
