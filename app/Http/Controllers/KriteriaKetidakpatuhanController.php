@@ -33,8 +33,8 @@ class KriteriaKetidakpatuhanController extends Controller
             'kodKriteriaKetidakpatuhan' => $request->kodKriteriaKetidakpatuhan,
             'namaKriteriaKetidakpatuhan' => $request->namaKriteriaKetidakpatuhan,
         ]);
-    
-        return response()->json(['message' => 'Kriteria Ketidakpatuhan Berjaya Ditambah', 'data' => $kriteriaKetidakpatuhan], 200);
+
+        return response()->json(['success' => 'Kriteria Ketidakpatuhan Berjaya Ditambah', 'data' => $kriteriaKetidakpatuhan], 200);
     }
 
     /**
