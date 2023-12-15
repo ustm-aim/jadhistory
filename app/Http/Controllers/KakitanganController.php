@@ -33,7 +33,7 @@ class KakitanganController extends Controller
             'idKakitangan' => $request->idKakitangan,
         ]);
 
-        return response()->json(['message' => 'Kakitangan Berjaya Ditambah', 'data' => $kakitangan], 200);
+        return response()->json(['success' => 'Kakitangan Berjaya Ditambah', 'data' => $kakitangan], 200);
     }
 
     /**
