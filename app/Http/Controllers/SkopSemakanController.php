@@ -30,7 +30,7 @@ class SkopSemakanController extends Controller
             'namaSkopSemakan' => $request->namaSkopSemakan,
         ]);
 
-        return response()->json(['message' => 'Skop Semakan Berjaya Ditambah', 'data' => $skopSemakan], 200);
+        return response()->json(['success' => 'Skop Semakan Berjaya Ditambah', 'data' => $skopSemakan], 200);
     }
 
     /**
