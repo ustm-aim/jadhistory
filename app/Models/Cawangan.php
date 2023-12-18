@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Cawangan extends Model
 {
@@ -22,5 +23,10 @@ class Cawangan extends Model
     public function wilayah(): BelongsTo
     {
         return $this->belongsTo(Wilayah::class, 'wilayahId', 'id');
+    }
+
+    public function kakitangans(): HasMany
+    {
+        return $this->hasMany(Kakitangan::class);
     }
 }

@@ -32,4 +32,9 @@ class Jabatan extends Model
     {
         return $this->hasMany(Jabatan::class);
     }
+
+    public function kakitangans(): HasMany
+    {
+        return $this->hasMany(Kakitangan::class);
+    }
 }

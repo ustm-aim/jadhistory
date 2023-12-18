@@ -30,4 +30,9 @@ class Bahagian extends Model
     {
         return $this->hasMany(Unit::class);
     }
+
+    public function kakitangans(): HasMany
+    {
+        return $this->hasMany(Kakitangan::class);
+    }
 }

@@ -22,4 +22,9 @@ class Wilayah extends Model
     {
         return $this->hasMany(Cawangan::class);
     }
+
+    public function kakitangans(): HasMany
+    {
+        return $this->hasMany(Kakitangan::class);
+    }
 }

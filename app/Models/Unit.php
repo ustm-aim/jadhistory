@@ -32,4 +32,9 @@ class Unit extends Model
     {
         return $this->belongsTo(Jabatan::class, 'jabatanId', 'id');
     }
+
+    public function kakitangans(): HasMany
+    {
+        return $this->hasMany(Kakitangan::class);
+    }
 }

@@ -12,7 +12,7 @@ class KakitanganController extends Controller
      */
     public function index()
     {
-        $kakitangans = Kakitangan::paginate(10);
+        $kakitangans = Kakitangan::with('wilayah', 'cawangan', 'bahagian', 'jabatan', 'unit')->paginate(10);
 
         return response()->json($kakitangans);
     }
@@ -24,25 +24,13 @@ class KakitanganController extends Controller
     {
         // Perlu buat unique untuk id. Check existing dah ada ke belum
         $request->validate([
-            'wilayahId' => ['required'],
-            'cawanganId' => ['required'],
-            'bahagianId' => ['required'],
-            'jabatanId' => ['required'],
-            'unitId' => ['required'],
             'namaKakitangan' => ['required', 'string', 'max:255'],
             'idKakitangan' => ['required', 'string', 'max:255'],
-            'jawatanKakitangan' => ['required', 'string', 'max:255'],
         ]);
 
         $kakitangan = Kakitangan::create([
-            'wilayahId' => $request->wilayahId,
-            'cawanganId' => $request->cawanganId,
-            'bahagianId' => $request->bahagianId,
-            'jabatanId' => $request->jabatanId,
-            'unitId' => $request->unitId,
             'namaKakitangan' => $request->namaKakitangan,
             'idKakitangan' => $request->idKakitangan,
-            'jawatanKakitangan' => $request -> jawatanKakitangan,
         ]);
 
         return response()->json(['success' => 'Kakitangan Berjaya Ditambah', 'data' => $kakitangan], 200);
