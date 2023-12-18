@@ -14,14 +14,14 @@ class KakitanganSeeder extends Seeder
     public function run(): void
     {
         $firstKakitangan = Kakitangan::create([
-            // 'wilayahId' => '4',
-            // 'cawanganId' => '5',
-            // 'bahagianId' => '1',
-            // 'jabatanId' => '1',
-            // 'unitId' => '1',
+            'wilayahId' => '4',
+            'cawanganId' => '5',
+            'bahagianId' => '1',
+            'jabatanId' => '1',
+            'unitId' => '1',
             'namaKakitangan' => 'Nik Dian binti Abdul Halim',
             'idKakitangan' => '00670',
-            // 'jawatanKakitangan' => 'PA',
+            'jawatanKakitangan' => 'PA',
         ]);
     }
 }

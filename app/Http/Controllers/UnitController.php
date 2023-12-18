@@ -67,4 +67,11 @@ class UnitController extends Controller
             return response()->json(['error' => 'Maklumat unit tidak ditemui'], 404);
         }
     }
+
+    public function getUnit()
+    {
+        $units = Unit::all();
+
+        return response()->json($units);
+    }
 }

@@ -65,4 +65,10 @@ class CawanganController extends Controller
             return response()->json(['error' => 'Maklumat cawangan tidak ditemui'], 404);
         }
     }
+
+    public function getCawangan() {
+        $cawangans = Cawangan::all();
+
+        return response()->json($cawangans);
+    }
 }

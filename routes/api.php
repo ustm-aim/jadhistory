@@ -71,6 +71,7 @@ Route::prefix('tetapan-kriteria')->group(function () {
     Route::post('/cawangan', [CawanganController::class, 'store']);
     Route::put('/cawangan/{cawanganId}', [CawanganController::class, 'update']);
     Route::delete('/cawangan/{cawanganId}', [CawanganController::class, 'destroy']);
+    Route::get('/cawangan/display-cawangan', [CawanganController::class, 'getCawangan']); // Display wilayah data to the front end
 
     Route::get('/bahagian', [BahagianController::class, 'index']);
     Route::post('/bahagian', [BahagianController::class, 'store']);
@@ -88,4 +89,6 @@ Route::prefix('tetapan-kriteria')->group(function () {
     Route::post('/unit', [UnitController::class, 'store']);
     Route::put('/unit/{unitId}', [UnitController::class, 'update']);
     Route::delete('/unit/{unitId}', [UnitController::class, 'destroy']);
+    Route::get('/unit/display-unit', [UnitController::class, 'getUnit']); // Display wilayah data to the front end
+
 });
