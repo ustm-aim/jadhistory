@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('kodKriteriaKetidakpatuhan');
             $table->string('namaKriteriaKetidakpatuhan');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

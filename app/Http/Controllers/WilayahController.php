@@ -52,9 +52,16 @@ class WilayahController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $wilayahId)
     {
-        //
+        $wilayah = Wilayah::find($wilayahId);
+
+        if($wilayah) {
+            return response()->json(['success' => 'Maklumat wilayah berjaya dipadam', 'data' => Wilayah::destroy(($wilayahId))], 200);
+        }
+        else {
+            return response()->json(['error' => 'Maklumat wilayah tidak ditemui'], 404);
+        }
     }
 
     /**

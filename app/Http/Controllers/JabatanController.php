@@ -54,9 +54,16 @@ class JabatanController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $jabatanId)
     {
-        //
+        $jabatan = Jabatan::find($jabatanId);
+
+        if($jabatan) {
+            return response()->json(['success' => 'Maklumat jabatan berjaya dipadam', 'data' => Jabatan::destroy(($jabatanId))], 200);
+        }
+        else {
+            return response()->json(['error' => 'Maklumat jabatan tidak ditemui'], 404);
+        }
     }
 
     /**

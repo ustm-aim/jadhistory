@@ -56,8 +56,15 @@ class UnitController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $unitId)
     {
-        //
+        $unit = Unit::find($unitId);
+
+        if($unit) {
+            return response()->json(['success' => 'Maklumat unit berjaya dipadam', 'data' => Unit::destroy(($unitId))], 200);
+        }
+        else {
+            return response()->json(['error' => 'Maklumat unit tidak ditemui'], 404);
+        }
     }
 }

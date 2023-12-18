@@ -52,8 +52,15 @@ class SkopSemakanController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $skopSemakanId)
     {
-        //
+        $skopSemakan = SkopSemakan::find($skopSemakanId);
+
+        if($skopSemakan) {
+            return response()->json(['success' => 'Maklumat skop semakan berjaya dipadam', 'data' => SkopSemakan::destroy(($skopSemakanId))], 200);
+        }
+        else {
+            return response()->json(['error' => 'Maklumat skop semakan tidak ditemui'], 404);
+        }
     }
 }

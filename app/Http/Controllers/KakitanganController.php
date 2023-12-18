@@ -55,8 +55,15 @@ class KakitanganController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $kakitanganId)
     {
-        //
+        $kakitangan = Kakitangan::find($kakitanganId);
+
+        if($kakitangan) {
+            return response()->json(['success' => 'Maklumat kakitangan berjaya dipadam', 'data' => Kakitangan::destroy(($kakitanganId))], 200);
+        }
+        else {
+            return response()->json(['error' => 'Maklumat kakitangan tidak ditemui'], 404);
+        }
     }
 }

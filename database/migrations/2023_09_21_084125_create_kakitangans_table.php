@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('idKakitangan');
             // $table->string('jawatanKakitangan');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

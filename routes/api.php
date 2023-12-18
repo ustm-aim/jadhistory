@@ -39,43 +39,53 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::prefix('tetapan-kriteria')->group(function () {
     Route::get('/kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'index']);
     Route::post('/kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'store']);
+    Route::delete('/kriteria-ketidakpatuhan/{kriteriaKetidakpatuhanId}', [KriteriaKetidakpatuhanController::class, 'destroy']);
 
     Route::get('/skop-kriteria', [SkopKriteriaController::class, 'index']);
     Route::post('/skop-kriteria', [SkopKriteriaController::class, 'store']);
     Route::put('/skop-kriteria/{skopKriteriaId}', [SkopKriteriaController::class, 'update']);
+    Route::delete('/skop-kriteria/{skopKriteriaId}', [SkopKriteriaController::class, 'destroy']);
     Route::get('/skop-kriteria/display-skop-kriteria', [SkopKriteriaController::class, 'getSkopKriteria']); // Display skop kriteria data to the front end
 
     Route::get('/skop-semakan', [SkopSemakanController::class, 'index']);
     Route::post('/skop-semakan', [SkopSemakanController::class, 'store']);
-    Route::put('/skop-semakan/{skopSemakanAuditId}', [SkopSemakanController::class, 'update']);
+    Route::put('/skop-semakan/{skopSemakanId}', [SkopSemakanController::class, 'update']);
+    Route::delete('/skop-semakan/{skopSemakanId}', [SkopSemakanController::class, 'destroy']);
 
     Route::get('/jenis-audit', [JenisAuditController::class, 'index']);
     Route::post('/jenis-audit', [JenisAuditController::class, 'store']);
     Route::put('/jenis-audit/{jenisAuditId}', [JenisAuditController::class, 'update']);
+    Route::delete('/jenis-audit/{jenisAuditId}', [JenisAuditController::class, 'destroy']);
 
     Route::get('/kakitangan', [KakitanganController::class, 'index']);
     Route::post('/kakitangan', [KakitanganController::class, 'store']);
+    Route::delete('/kakitangan/{kakitanganId}', [KakitanganController::class, 'destroy']);
 
     Route::get('/wilayah', [WilayahController::class, 'index']);
     Route::post('/wilayah', [WilayahController::class, 'store']);
     Route::put('/wilayah/{wilayahId}', [WilayahController::class, 'update']);
+    Route::delete('/wilayah/{wilayahId}', [WilayahController::class, 'destroy']);
     Route::get('/wilayah/display-wilayah', [WilayahController::class, 'getWilayah']); // Display wilayah data to the front end
 
     Route::get('/cawangan', [CawanganController::class, 'index']);
     Route::post('/cawangan', [CawanganController::class, 'store']);
     Route::put('/cawangan/{cawanganId}', [CawanganController::class, 'update']);
+    Route::delete('/cawangan/{cawanganId}', [CawanganController::class, 'destroy']);
 
     Route::get('/bahagian', [BahagianController::class, 'index']);
     Route::post('/bahagian', [BahagianController::class, 'store']);
     Route::put('/bahagian/{bahagianId}', [BahagianController::class, 'update']);
+    Route::delete('/bahagian/{bahagianId}', [BahagianController::class, 'destroy']);
     Route::get('/bahagian/display-bahagian', [BahagianController::class, 'getBahagian']); // Display bahagian data to the front end
 
     Route::get('/jabatan', [JabatanController::class, 'index']);
     Route::post('/jabatan', [JabatanController::class, 'store']);
     Route::put('/jabatan/{jabatanId}', [JabatanController::class, 'update']);
+    Route::delete('/jabatan/{jabatanId}', [JabatanController::class, 'destroy']);
     Route::get('/jabatan/display-jabatan', [JabatanController::class, 'getJabatan']); // Display bahagian data to the front end
 
     Route::get('/unit', [UnitController::class, 'index']);
     Route::post('/unit', [UnitController::class, 'store']);
     Route::put('/unit/{unitId}', [UnitController::class, 'update']);
+    Route::delete('/unit/{unitId}', [UnitController::class, 'destroy']);
 });

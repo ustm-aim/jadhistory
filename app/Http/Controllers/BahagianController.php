@@ -52,9 +52,16 @@ class BahagianController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $bahagianId)
     {
-        //
+        $bahagian = Bahagian::find($bahagianId);
+
+        if($bahagian) {
+            return response()->json(['success' => 'Maklumat bahagian berjaya dipadam', 'data' => Bahagian::destroy(($bahagianId))], 200);
+        }
+        else {
+            return response()->json(['error' => 'Maklumat bahagian tidak ditemui'], 404);
+        }
     }
 
     /**

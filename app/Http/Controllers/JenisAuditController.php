@@ -52,8 +52,15 @@ class JenisAuditController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $jenisAuditId)
     {
-        //
+        $jenisAudit = JenisAudit::find($jenisAuditId);
+
+        if($jenisAudit) {
+            return response()->json(['success' => 'Maklumat jenis audit berjaya dipadam', 'data' => JenisAudit::destroy(($jenisAuditId))], 200);
+        }
+        else {
+            return response()->json(['error' => 'Maklumat jenis audit tidak ditemui'], 404);
+        }
     }
 }

@@ -54,8 +54,15 @@ class CawanganController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $cawanganId)
     {
-        //
+        $cawangan = Cawangan::find($cawanganId);
+
+        if($cawangan) {
+            return response()->json(['success' => 'Maklumat cawangan berjaya dipadam', 'data' => Cawangan::destroy(($cawanganId))], 200);
+        }
+        else {
+            return response()->json(['error' => 'Maklumat cawangan tidak ditemui'], 404);
+        }
     }
 }

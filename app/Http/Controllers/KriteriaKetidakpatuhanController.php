@@ -56,8 +56,15 @@ class KriteriaKetidakpatuhanController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $kriteriaKetidakpatuhanId)
     {
-        //
+        $kriteriaKetidakpatuhan = KriteriaKetidakpatuhan::find($kriteriaKetidakpatuhanId);
+
+        if($kriteriaKetidakpatuhan) {
+            return response()->json(['success' => 'Maklumat kriteria ketidakpatuhan berjaya dipadam', 'data' => KriteriaKetidakpatuhan::destroy(($kriteriaKetidakpatuhanId))], 200);
+        }
+        else {
+            return response()->json(['error' => 'Maklumat kriteria ketidakpatuhan tidak ditemui'], 404);
+        }
     }
 }

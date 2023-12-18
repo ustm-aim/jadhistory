@@ -52,9 +52,16 @@ class SkopKriteriaController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $skopKriteriaId)
     {
-        //
+        $skopKriteria = SkopKriteria::find($skopKriteriaId);
+
+        if($skopKriteria) {
+            return response()->json(['success' => 'Maklumat skop kriteria berjaya dipadam', 'data' => SkopKriteria::destroy(($skopKriteriaId))], 200);
+        }
+        else {
+            return response()->json(['error' => 'Maklumat skop kriteria tidak ditemui'], 404);
+        }
     }
 
     /**
