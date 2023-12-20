@@ -39,6 +39,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::prefix('tetapan-kriteria')->group(function () {
     Route::get('/kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'index']);
     Route::post('/kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'store']);
+    Route::put('/kriteria-ketidakpatuhan/{kriteriaKetidakpatuhanId}', [KriteriaKetidakpatuhanController::class, 'update']);
     Route::delete('/kriteria-ketidakpatuhan/{kriteriaKetidakpatuhanId}', [KriteriaKetidakpatuhanController::class, 'destroy']);
 
     Route::get('/skop-kriteria', [SkopKriteriaController::class, 'index']);
@@ -59,6 +60,7 @@ Route::prefix('tetapan-kriteria')->group(function () {
 
     Route::get('/kakitangan', [KakitanganController::class, 'index']);
     Route::post('/kakitangan', [KakitanganController::class, 'store']);
+    Route::put('/kakitangan/{kakitanganId}', [KakitanganController::class, 'update']);
     Route::delete('/kakitangan/{kakitanganId}', [KakitanganController::class, 'destroy']);
 
     Route::get('/wilayah', [WilayahController::class, 'index']);
@@ -90,5 +92,4 @@ Route::prefix('tetapan-kriteria')->group(function () {
     Route::put('/unit/{unitId}', [UnitController::class, 'update']);
     Route::delete('/unit/{unitId}', [UnitController::class, 'destroy']);
     Route::get('/unit/display-unit', [UnitController::class, 'getUnit']); // Display wilayah data to the front end
-
 });

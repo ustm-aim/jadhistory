@@ -34,19 +34,44 @@ class SkopSemakanController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $skopSemakanId)
     {
-        //
+        $skopSemakan = SkopSemakan::find($skopSemakanId);
+
+        if($skopSemakan) {
+            // Check changes in request
+            $requestData = $request->only(['namaSkopSemakan']);
+            $currentData = [
+                'namaSkopSemakan' => $skopSemakan->namaSkopSemakan,
+            ];
+
+            if (empty(array_diff_assoc($requestData, $currentData))) {
+                return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
+            }
+            else {
+                // Check existing skop semakan
+                $skopSemakanExisted = SkopSemakan::where('namaSkopSemakan', $request->namaSkopSemakan)->first();
+
+                if($skopSemakanExisted) {
+                    return response()->json(['error' => 'Tidak dapat merekodkan skop semakan ini. Skop semakan ' . strtoupper($request->namaSkopSemakan) . ' telah wujud.'], 400);
+                }
+                else {
+                    $request->validate([
+                        'namaSkopSemakan' => ['required', 'string', 'max:255'],
+                    ]);
+
+                    $skopSemakan->fill($request->only(['namaSkopSemakan']));
+                    $skopSemakan->save();
+
+                    return response()->json(['success' => 'Skop Semakan berjaya dikemas kini.', 'data' => $skopSemakan], 200);   
+                }
+            }
+        }
+        else {
+            return response()->json(['error' => 'Skop Semakan tidak ditemui.'], 400);   
+        }
     }
 
     /**

@@ -36,19 +36,46 @@ class JabatanController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $jabatanId)
     {
-        //
+        $jabatan = Jabatan::find($jabatanId);
+
+        if($jabatan) {
+            // Check changes in request
+            $requestData = $request->only(['bahagianId', 'namaJabatan']);
+            $currentData = [
+                'bahagianId' => $jabatan->bahagianId,
+                'namaJabatan' => $jabatan->namaJabatan,
+            ];
+
+            if (empty(array_diff_assoc($requestData, $currentData))) {
+                return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
+            }
+            else {
+                // Check existing jabatan
+                $jabatanExisted = Jabatan::where('namaJabatan', $request->namaJabatan)->first();
+
+                if($jabatanExisted) {
+                    return response()->json(['error' => 'Tidak dapat merekodkan jabatan ini. Jabatan ' . strtoupper($request->namaJabatan) . ' telah wujud.'], 400);
+                }
+                else {
+                    $request->validate([
+                        'bahagianId' => ['required'],
+                        'namaJabatan' => ['required', 'string', 'max:255'],
+                    ]);
+
+                    $jabatan->fill($request->only(['bahagianId', 'namaJabatan']));
+                    $jabatan->save();
+
+                    return response()->json(['success' => 'Jabatan berjaya dikemas kini.', 'data' => $jabatan], 200);   
+                }
+            }
+        }
+        else {
+            return response()->json(['error' => 'Jabatan tidak ditemui.'], 400);   
+        }
     }
 
     /**

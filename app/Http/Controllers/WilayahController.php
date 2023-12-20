@@ -34,19 +34,44 @@ class WilayahController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $wilayahId)
     {
-        //
+        $wilayah = Wilayah::find($wilayahId);
+
+        if($wilayah) {
+            // Check changes in request
+            $requestData = $request->only(['namaWilayah']);
+            $currentData = [
+                'namaWilayah' => $wilayah->namaWilayah,
+            ];
+
+            if (empty(array_diff_assoc($requestData, $currentData))) {
+                return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
+            }
+            else {
+                // Check existing wilayah  
+                $wilayahExisted = Wilayah::where('namawilayah', $request->namaWilayah)->first();
+
+                if($wilayahExisted) {
+                    return response()->json(['error' => 'Tidak dapat merekodkan wilayah ini. Wilayah ' . strtoupper($request->namaWilayah) . ' telah wujud.'], 400);
+                }
+                else {
+                    $request->validate([
+                        'namaWilayah' => ['required', 'string', 'max:255'],
+                    ]);
+
+                    $wilayah->fill($request->only(['namaWilayah']));
+                    $wilayah->save();
+
+                    return response()->json(['success' => 'Wilayah berjaya dikemas kini.', 'data' => $wilayah], 200);   
+                }
+            }
+        }
+        else {
+            return response()->json(['error' => 'Wilayah tidak ditemui.'], 400);   
+        }
     }
 
     /**

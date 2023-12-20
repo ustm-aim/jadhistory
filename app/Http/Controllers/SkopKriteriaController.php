@@ -34,19 +34,44 @@ class SkopKriteriaController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $skopKriteriaId)
     {
-        //
+        $skopKriteria = SkopKriteria::find($skopKriteriaId);
+
+        if($skopKriteria) {
+            // Check changes in request
+            $requestData = $request->only(['namaSkopKriteria']);
+            $currentData = [
+                'namaSkopKriteria' => $skopKriteria->namaSkopKriteria,
+            ];
+
+            if (empty(array_diff_assoc($requestData, $currentData))) {
+                return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
+            }
+            else {
+                // Check existing skop kriteria
+                $skopKriteriaExisted = SkopKriteria::where('namaSkopKriteria', $request->namaSkopKriteria)->first();
+
+                if($skopKriteriaExisted) {
+                    return response()->json(['error' => 'Tidak dapat merekodkan skop kriteria ini. Skop kriteria ' . strtoupper($request->namaSkopKriteria) . ' telah wujud.'], 400);
+                }
+                else {
+                    $request->validate([
+                        'namaSkopKriteria' => ['required', 'string', 'max:255'],
+                    ]);
+
+                    $skopKriteria->fill($request->only(['namaSkopKriteria']));
+                    $skopKriteria->save();
+
+                    return response()->json(['success' => 'Skop Kriteria berjaya dikemas kini.', 'data' => $skopKriteria], 200);   
+                }
+            }
+        }
+        else {
+            return response()->json(['error' => 'Skop Kriteria tidak ditemui.'], 400);   
+        }
     }
 
     /**

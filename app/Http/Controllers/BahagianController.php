@@ -34,19 +34,44 @@ class BahagianController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $bahagianId)
     {
-        //
+        $bahagian = Bahagian::find($bahagianId);
+
+        if($bahagian) {
+            // Check changes in request
+            $requestData = $request->only(['namaBahagian']);
+            $currentData = [
+                'namaBahagian' => $bahagian->namaBahagian,
+            ];
+
+            if (empty(array_diff_assoc($requestData, $currentData))) {
+                return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
+            }
+            else {
+                // Check existing wilayah  
+                $bahagianExisted = Bahagian::where('namaBahagian', $request->namaBahagian)->first();
+
+                if($bahagianExisted) {
+                    return response()->json(['error' => 'Tidak dapat merekodkan bahagian ini. Bahagian ' . strtoupper($request->namaBahagian) . ' telah wujud.'], 400);
+                }
+                else {
+                    $request->validate([
+                        'namaBahagian' => ['required', 'string', 'max:255'],
+                    ]);
+
+                    $bahagian->fill($request->only(['namaBahagian']));
+                    $bahagian->save();
+
+                    return response()->json(['success' => 'Bahagian berjaya dikemas kini.', 'data' => $bahagian], 200);   
+                }
+            }
+        }
+        else {
+            return response()->json(['error' => 'Bahagian tidak ditemui.'], 400);   
+        }
     }
 
     /**

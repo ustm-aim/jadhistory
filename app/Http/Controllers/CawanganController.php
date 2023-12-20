@@ -36,19 +36,46 @@ class CawanganController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $cawanganId)
     {
-        //
+        $cawangan = Cawangan::find($cawanganId);
+
+        if($cawangan) {
+            // Check changes in request
+            $requestData = $request->only(['wilayahId', 'namaCawangan']);
+            $currentData = [
+                'wilayahId' => $cawangan->wilayahId,
+                'namaCawangan' => $cawangan->namaCawangan,
+            ];
+
+            if (empty(array_diff_assoc($requestData, $currentData))) {
+                return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
+            }
+            else {
+                // Check existing cawangan
+                $cawanganExisted = Cawangan::where('namaCawangan', $request->namaCawangan)->first();
+
+                if($cawanganExisted) {
+                    return response()->json(['error' => 'Tidak dapat merekodkan cawangan ini. Cawangan ' . strtoupper($request->namaCawangan) . ' telah wujud.'], 400);
+                }
+                else {
+                    $request->validate([
+                        'wilayahId' => ['required'],
+                        'namaCawangan' => ['required', 'string', 'max:255'],
+                    ]);
+
+                    $cawangan->fill($request->only(['wilayahId', 'namaCawangan']));
+                    $cawangan->save();
+
+                    return response()->json(['success' => 'Cawangan berjaya dikemas kini.', 'data' => $cawangan], 200);   
+                }
+            }
+        }
+        else {
+            return response()->json(['error' => 'Cawangan tidak ditemui.'], 400);   
+        }
     }
 
     /**

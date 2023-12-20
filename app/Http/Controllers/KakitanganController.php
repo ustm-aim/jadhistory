@@ -49,19 +49,60 @@ class KakitanganController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $kakitanganId)
     {
-        //
+        $kakitangan = Kakitangan::find($kakitanganId);
+
+        if($kakitangan) {
+            // Check changes in request
+            $requestData = $request->only(['wilayahId', 'cawanganId', 'bahagianId', 'jabatanId', 'unitId', 'namaKakitangan', 'idKakitangan', 'jawatanKakitangan']);
+            $currentData = [
+                'wilayahId' => $kakitangan->wilayahId,
+                'cawanganId' => $kakitangan->cawanganId,
+                'bahagianId' => $kakitangan->bahagianId,
+                'jabatanId' => $kakitangan->jabatanId,
+                'unitId' => $kakitangan->unitId,
+                'namaKakitangan' => $kakitangan->namaKakitangan,
+                'idKakitangan' => $kakitangan->idKakitangan,
+                'jawatanKakitangan' => $kakitangan-> jawatanKakitangan,
+            ];
+
+            if (empty(array_diff_assoc($requestData, $currentData))) {
+                return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
+            }
+            else {
+                // Check existing kakitangan 
+                $kakitanganExisted = Kakitangan::where('namaKakitangan', $request->namaKakitangan)
+                    ->orWhere('idKakitangan', $request->idKakitangan)
+                    ->first();
+
+                if($kakitanganExisted) {
+                    return response()->json(['error' => 'Tidak dapat merekodkan kakitangan ini. Nama kakitangan atau ID kakitangan telah wujud.'], 400);
+                }
+                else {
+                    $request->validate([
+                        'wilayahId' => ['required'],
+                        'cawanganId' => ['required'],
+                        'bahagianId' => ['required'],
+                        'jabatanId' => ['required'],
+                        'unitId' => ['required'],
+                        'namaKakitangan' => ['required', 'string', 'max:255'],
+                        'idKakitangan' => ['required', 'string', 'max:255'],
+                        'jawatanKakitangan' => ['required', 'string', 'max:255'],                    
+                    ]);
+
+                    $kakitangan->fill($request->only(['wilayahId', 'cawanganId', 'bahagianId', 'jabatanId', 'unitId', 'namaKakitangan', 'idKakitangan', 'jawatanKakitangan']));
+                    $kakitangan->save();
+
+                    return response()->json(['success' => 'Kakitangan berjaya dikemas kini.', 'data' => $kakitangan], 200);   
+                }
+            }
+        }
+        else {
+            return response()->json(['error' => 'Kakitangan tidak ditemui.'], 400);   
+        }
     }
 
     /**

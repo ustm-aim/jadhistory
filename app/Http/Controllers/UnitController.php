@@ -38,19 +38,48 @@ class UnitController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $unitId)
     {
+        $unit = Unit::find($unitId);
 
+        if($unit) {
+            // Check changes in request
+            $requestData = $request->only(['bahagianId', 'jabatanId', 'namaUnit']);
+            $currentData = [
+                'bahagianId' => $unit->bahagianId,
+                'jabatanId' => $unit->jabatanId,
+                'namaUnit' => $unit->namaUnit,
+            ];
+
+            if (empty(array_diff_assoc($requestData, $currentData))) {
+                return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
+            }
+            else {
+                // Check existing unit
+                $unitExisted = Unit::where('namaUnit', $request->namaUnit)->first();
+
+                if($unitExisted) {
+                    return response()->json(['error' => 'Tidak dapat merekodkan unit ini. Unit ' . strtoupper($request->namaUnit) . ' telah wujud.'], 400);
+                }
+                else {
+                    $request->validate([
+                        'bahagianId' => ['required'],
+                        'jabatanId' => ['required'],
+                        'namaUnit' => ['required', 'string', 'max:255'],
+                    ]);
+
+                    $unit->fill($request->only(['bahagianId', 'jabatanId', 'namaUnit']));
+                    $unit->save();
+
+                    return response()->json(['success' => 'Unit berjaya dikemas kini.', 'data' => $unit], 200);   
+                }
+            }
+        }
+        else {
+            return response()->json(['error' => 'Unit tidak ditemui.'], 400);   
+        }
     }
 
     /**
