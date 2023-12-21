@@ -2,6 +2,9 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PelaporanController;
+use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\TetapanPenggunaController;
 use App\Http\Controllers\KriteriaKetidakpatuhanController;
 use App\Http\Controllers\SkopKriteriaController;
 use App\Http\Controllers\SkopSemakanController;
@@ -33,6 +36,37 @@ use App\Models\Wilayah;
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
+});
+
+// Pelaporan
+Route::prefix('pelaporan')->group(function () {
+    Route::get('/cari-kakitangan', [PelaporanController::class, 'search']);
+    Route::get('/kakitangan', [PelaporanController::class, 'index']);
+    Route::post('/kakitangan', [PelaporanController::class, 'create']);
+    Route::get('/kakitangan', [PelaporanController::class, 'show']);
+    Route::put('/kakitangan', [PelaporanController::class, 'update']);
+    Route::delete('/kakitangan', [PelaporanController::class, 'destroy']);
+});
+
+// Laporan
+Route::prefix('laporan')->group(function () {
+    Route::get('/cari-laporan-ketidakpatuhan', [LaporanController::class, 'search']);
+    Route::get('/laporan-ketidakpatuhan', [LaporanController::class, 'index']);
+    Route::post('/laporan-ketidakpatuhan', [LaporanController::class, 'create']);
+    Route::get('/laporan-ketidakpatuhan', [LaporanController::class, 'show']);
+    Route::put('/laporan-ketidakpatuhan', [LaporanController::class, 'update']);
+    Route::delete('/laporan-ketidakpatuhan', [LaporanController::class, 'destroy']);
+});
+
+// Tetapan Pengguna
+Route::prefix('tetapan-pengguna')->group(function () {
+    Route::get('/tetapan-akses-pengguna', [TetapanPenggunaController::class, 'index']);
+
+    // Permohonan Akses
+    Route::put('/permohonan-akses', [TetapanPenggunaController::class, '']);
+
+    // Senarai Pengguna
+    Route::put('/senarai-pengguna', [TetapanPenggunaController::class, '']);
 });
 
 // Tetapan Kriteria
