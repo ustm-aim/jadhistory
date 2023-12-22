@@ -4,10 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Kakitangan;
 
 class PelaporanController extends Controller
 {
-    public function search(Request $request) {}
+    public function search(Request $request) {
+        $searchKakitangan = $request->searchKakitangan;
+
+        $querySearchKakitangan = Kakitangan::with('wilayah', 'cawangan', 'bahagian', 'jabatan', 'unit')
+            ->where('idKakitangan', 'like', '%'.$searchKakitangan.'%')
+            ->orWhere('namaKakitangan', 'like', '%'.$searchKakitangan.'%')
+            ->get();
+
+        if($querySearchKakitangan) {
+            return response()->json($querySearchKakitangan);
+        }
+        else {
+            return response()->json(['error' => 'Tiada maklumat kakitangan ditemui'], 400);
+        }
+    }
 
     /**
      * Display a listing of the resource.

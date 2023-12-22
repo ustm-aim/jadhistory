@@ -40,7 +40,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 // Pelaporan
 Route::prefix('pelaporan')->group(function () {
-    Route::get('/cari-kakitangan', [PelaporanController::class, 'search']);
+    Route::post('/cari-kakitangan', [PelaporanController::class, 'search']);
     Route::get('/kakitangan', [PelaporanController::class, 'index']);
     Route::post('/kakitangan', [PelaporanController::class, 'create']);
     Route::get('/kakitangan', [PelaporanController::class, 'show']);
