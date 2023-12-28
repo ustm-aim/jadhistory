@@ -54,6 +54,6 @@ class Audit extends Model
 
     public function kakitangan(): BelongsTo
     {
-        return $this->belongsTo(Kakitangan::class, 'kakitanganId', 'id');
+        return $this->belongsTo(Kakitangan::class, 'auditId');
     }
 }

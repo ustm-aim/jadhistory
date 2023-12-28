@@ -25,7 +25,7 @@ class KakitanganSeeder extends Seeder
 
         Kakitangan::create([
             'namaKakitangan' => 'Ishak Yaakob bin Hussein',
-            'idKakitangan' => '00680',
+            'idKakitangan' => '00681',
         ]);
     }
 }

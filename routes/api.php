@@ -41,10 +41,9 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 // Pelaporan
 Route::prefix('pelaporan')->group(function () {
-    Route::post('/cari-kakitangan', [PelaporanController::class, 'search']);
-    Route::get('/kakitangan', [AuditController::class, 'index']);
+    Route::post('/cari-kakitangan', [AuditController::class, 'search']);
+    Route::get('/kakitangan/{kakitanganId}', [AuditController::class, 'show']);
     // Route::post('/kakitangan', [PelaporanController::class, 'create']);
-    // Route::get('/kakitangan', [PelaporanController::class, 'show']);
     // Route::put('/kakitangan', [PelaporanController::class, 'update']);
     // Route::delete('/kakitangan', [PelaporanController::class, 'destroy']);
 });

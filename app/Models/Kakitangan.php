@@ -18,7 +18,7 @@ class Kakitangan extends Model
 
     public function audits(): HasMany
     {
-        return $this->hasMany(Audit::class, 'auditId', 'id');
+        return $this->hasMany(Audit::class, 'kakitanganId');
     }
 }
 
