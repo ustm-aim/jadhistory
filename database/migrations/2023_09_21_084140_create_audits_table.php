@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('audits', function (Blueprint $table) {
             $table->id();
             $table->foreignId('kakitanganId')->constrained('kakitangans', 'id');
+            $table->string('jawatanKakitangan');
             $table->foreignId('wilayahId')->constrained('wilayahs', 'id');
             $table->foreignId('cawanganId')->constrained('cawangans', 'id');
             $table->foreignId('bahagianId')->constrained('bahagians', 'id');

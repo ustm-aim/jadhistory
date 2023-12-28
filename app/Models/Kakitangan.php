@@ -14,7 +14,6 @@ class Kakitangan extends Model
     protected $fillable = [
         'namaKakitangan',
         'idKakitangan',
-        'jawatanKakitangan',
     ];
 
     public function audits(): HasMany

@@ -16,19 +16,16 @@ class KakitanganSeeder extends Seeder
         Kakitangan::create([
             'namaKakitangan' => 'Nik Dian binti Abdul Halim',
             'idKakitangan' => '00670',
-            'jawatanKakitangan' => 'PA',
         ]);
 
         Kakitangan::create([
             'namaKakitangan' => 'Ahmad Ramli bin Ishak',
             'idKakitangan' => '00680',
-            'jawatanKakitangan' => 'PA',
         ]);
 
         Kakitangan::create([
             'namaKakitangan' => 'Ishak Yaakob bin Hussein',
             'idKakitangan' => '00680',
-            'jawatanKakitangan' => 'PA',
         ]);
     }
 }

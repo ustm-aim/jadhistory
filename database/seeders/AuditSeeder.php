@@ -15,6 +15,7 @@ class AuditSeeder extends Seeder
     {
         $firstAudit = Audit::create([
             'kakitanganId' => '1',
+            'jawatanKakitangan' => 'PA',
             'wilayahId' => '1',
             'cawanganId' => '5',
             'bahagianId' => '1',
@@ -27,7 +28,7 @@ class AuditSeeder extends Seeder
             'risiko' => 'Fraud',
             'tahunAudit' => '2022',
             'tajukAudit' => 'Tajuk',
-            'catatan' => 'Catatan',
+            'catatan' => '-',
         ]);
     }
 }
