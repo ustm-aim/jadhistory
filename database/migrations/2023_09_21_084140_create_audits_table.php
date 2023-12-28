@@ -14,6 +14,11 @@ return new class extends Migration
         Schema::create('audits', function (Blueprint $table) {
             $table->id();
             $table->foreignId('kakitanganId')->constrained('kakitangans', 'id');
+            $table->foreignId('wilayahId')->constrained('wilayahs', 'id');
+            $table->foreignId('cawanganId')->constrained('cawangans', 'id');
+            $table->foreignId('bahagianId')->constrained('bahagians', 'id');
+            $table->foreignId('jabatanId')->constrained('jabatans', 'id');
+            $table->foreignId('unitId')->constrained('units', 'id');
             $table->foreignId('jenisAuditId')->constrained('jenis_audits', 'id');
             $table->foreignId('skopKriteriaId')->constrained('skop_kriterias', 'id');
             $table->foreignId('skopSemakanId')->constrained('skop_semakans', 'id');

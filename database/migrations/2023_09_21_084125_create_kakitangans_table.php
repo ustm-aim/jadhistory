@@ -13,11 +13,6 @@ return new class extends Migration
     {
         Schema::create('kakitangans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('wilayahId')->constrained('wilayahs', 'id');
-            $table->foreignId('cawanganId')->constrained('cawangans', 'id');
-            $table->foreignId('bahagianId')->constrained('bahagians', 'id');
-            $table->foreignId('jabatanId')->constrained('jabatans', 'id');
-            $table->foreignId('unitId')->constrained('units', 'id');
             $table->string('namaKakitangan');
             $table->string('idKakitangan');
             $table->string('jawatanKakitangan');

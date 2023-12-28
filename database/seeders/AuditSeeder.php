@@ -15,6 +15,11 @@ class AuditSeeder extends Seeder
     {
         $firstAudit = Audit::create([
             'kakitanganId' => '1',
+            'wilayahId' => '1',
+            'cawanganId' => '5',
+            'bahagianId' => '1',
+            'jabatanId' => '1',
+            'unitId' => '1',
             'jenisAuditId' => '1',
             'skopKriteriaId' => '1',
             'skopSemakanId' => '1',
