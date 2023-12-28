@@ -12,7 +12,9 @@ class AuditController extends Controller
      */
     public function index()
     {
-        //
+        $audits = Audit::with('kakitangan', 'wilayah', 'cawangan', 'bahagian', 'jabatan', 'unit')->paginate(10);
+
+        return response()->json($audits);
     }
 
     /**

@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PelaporanController;
+use App\Http\Controllers\AuditController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\TetapanPenggunaController;
 use App\Http\Controllers\KriteriaKetidakpatuhanController;
@@ -41,21 +42,21 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 // Pelaporan
 Route::prefix('pelaporan')->group(function () {
     Route::post('/cari-kakitangan', [PelaporanController::class, 'search']);
-    Route::get('/kakitangan', [PelaporanController::class, 'index']);
-    Route::post('/kakitangan', [PelaporanController::class, 'create']);
-    Route::get('/kakitangan', [PelaporanController::class, 'show']);
-    Route::put('/kakitangan', [PelaporanController::class, 'update']);
-    Route::delete('/kakitangan', [PelaporanController::class, 'destroy']);
+    Route::get('/kakitangan', [AuditController::class, 'index']);
+    // Route::post('/kakitangan', [PelaporanController::class, 'create']);
+    // Route::get('/kakitangan', [PelaporanController::class, 'show']);
+    // Route::put('/kakitangan', [PelaporanController::class, 'update']);
+    // Route::delete('/kakitangan', [PelaporanController::class, 'destroy']);
 });
 
 // Laporan
 Route::prefix('laporan')->group(function () {
     Route::get('/cari-laporan-ketidakpatuhan', [LaporanController::class, 'search']);
     Route::get('/laporan-ketidakpatuhan', [LaporanController::class, 'index']);
-    Route::post('/laporan-ketidakpatuhan', [LaporanController::class, 'create']);
-    Route::get('/laporan-ketidakpatuhan', [LaporanController::class, 'show']);
-    Route::put('/laporan-ketidakpatuhan', [LaporanController::class, 'update']);
-    Route::delete('/laporan-ketidakpatuhan', [LaporanController::class, 'destroy']);
+    // Route::post('/laporan-ketidakpatuhan', [LaporanController::class, 'create']);
+    // Route::get('/laporan-ketidakpatuhan', [LaporanController::class, 'show']);
+    // Route::put('/laporan-ketidakpatuhan', [LaporanController::class, 'update']);
+    // Route::delete('/laporan-ketidakpatuhan', [LaporanController::class, 'destroy']);
 });
 
 // Tetapan Pengguna

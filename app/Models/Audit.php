@@ -11,7 +11,7 @@ class Audit extends Model
     use HasFactory;
 
     protected $fillable = [
-        'kaitanganId',
+        'kakitanganId',
         'wilayahId',
         'cawanganId',
         'bahagianId',
@@ -50,5 +50,10 @@ class Audit extends Model
     public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class, 'unitId', 'id');
+    }
+
+    public function kakitangan(): BelongsTo
+    {
+        return $this->belongsTo(Kakitangan::class, 'kakitanganId', 'id');
     }
 }
