@@ -10,7 +10,7 @@ class Audit extends Model
     use HasFactory;
 
     protected $fillable = [
-        'kaitanganId',
+        'kakitanganId',
         'jenisAuditId',
         'skopKriteriaId',
         'skopSemakanId',
