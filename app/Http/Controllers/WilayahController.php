@@ -7,6 +7,22 @@ use App\Models\Wilayah;
 
 class WilayahController extends Controller
 {
+    public function search(Request $request) {
+        // Get search input request
+        $searchWilayahInput = $request->wilayahInput;
+
+        if($searchWilayahInput) {
+            // Get wilayahInput based on searchWilayahInput
+            $wilayahs = Wilayah::where('namaWilayah', 'LIKE', '%' . $searchWilayahInput . '%')
+                ->paginate(10);
+                
+            return response()->json(['data' => $wilayahs]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */

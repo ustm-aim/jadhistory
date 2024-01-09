@@ -7,6 +7,22 @@ use App\Models\SkopKriteria;
 
 class SkopKriteriaController extends Controller
 {
+    public function search(Request $request) {
+        // Get search input request
+        $searchSkopKriteriaInput = $request->skopKriteriaInput;
+
+        if($searchSkopKriteriaInput) {
+            // Get skopKriteriaInput based on searchSkopKriteriaInput
+            $skopKriterias = SkopKriteria::where('namaSkopKriteria', 'LIKE', '%' . $searchSkopKriteriaInput . '%')
+                ->paginate(10);
+                
+            return response()->json(['data' => $skopKriterias]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */

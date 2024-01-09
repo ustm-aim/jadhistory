@@ -7,6 +7,22 @@ use App\Models\JenisAudit;
 
 class JenisAuditController extends Controller
 {
+    public function search(Request $request) {
+        // Get search input request
+        $searchJenisAuditInput = $request->jenisAuditInput;
+
+        if($searchJenisAuditInput) {
+            // Get jenisAuditInput based on searchJenisAuditInput
+            $jenisAudits = JenisAudit::where('namaJenisAudit', 'LIKE', '%' . $searchJenisAuditInput . '%')
+                ->paginate(10);
+                
+            return response()->json(['data' => $jenisAudits]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */

@@ -7,6 +7,26 @@ use App\Models\Cawangan;
 
 class CawanganController extends Controller
 {
+    public function search(Request $request) {
+        // Validate the request data
+        $searchCawanganInput = $request->validate([
+            'wilayahId' => ['required'],
+            'namaCawangan' => ['required', 'string', 'max:255'],
+        ]);
+
+        if($searchCawanganInput) {
+            // Get cawangan based on searchCawanganInput
+            $cawangans = Cawangan::where('wilayahId', $request->wilayahId)
+                ->where('namaCawangan', 'LIKE', '%' . $request->namaCawangan . '%')
+                ->paginate(10);
+
+            return response()->json(['data' => $cawangans]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */

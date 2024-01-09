@@ -7,6 +7,28 @@ use App\Models\Unit;
 
 class UnitController extends Controller
 {
+    public function search(Request $request) {
+        // Validate the request data
+        $searchUnitInput = $request->validate([
+            'bahagianId' => ['required'],
+            'jabatanId' => ['required'],
+            'namaUnit' => ['required', 'string', 'max:255'],
+        ]);
+    
+        // Check if validation passes
+        if ($searchUnitInput) {
+            // Get units based on searchUnitInput
+            $units = Unit::where('bahagianId', $request->bahagianId)
+                ->where('jabatanId', $request->jabatanId)
+                ->where('namaUnit', 'LIKE', '%' . $request->namaUnit . '%')
+                ->paginate(10);
+    
+            return response()->json(['data' => $units]);
+        } else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */

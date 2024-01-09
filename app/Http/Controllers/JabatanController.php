@@ -7,6 +7,26 @@ use App\Models\Jabatan;
 
 class JabatanController extends Controller
 {
+    public function search(Request $request) {
+        // Validate the request data
+        $searchJabatanInput = $request->validate([
+            'bahagianId' => ['required'],
+            'namaJabatan' => ['required', 'string', 'max:255'],
+        ]);
+
+        if($searchJabatanInput) {
+            // Get jabatan based on searchJabatanInput
+            $jabatans = Jabatan::where('bahagianId', $request->bahagianId)
+                ->where('namaJabatan', 'LIKE', '%' . $request->namaJabatan . '%')
+                ->paginate(10);
+                
+            return response()->json(['data' => $jabatans]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */

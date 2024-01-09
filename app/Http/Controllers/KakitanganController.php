@@ -7,6 +7,24 @@ use App\Models\Kakitangan;
 
 class KakitanganController extends Controller
 {
+    public function search(Request $request) {
+        // Get search input request
+        $searchKakitanganInput = $request->kakitanganInput;
+
+        if($searchKakitanganInput) {
+            // Get kakitangan based on searchKakitanganInput
+            $kakitangans = Kakitangan::where('namaKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')
+                ->orWhere('idKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')
+                ->with('wilayah', 'cawangan', 'bahagian', 'jabatan', 'unit')
+                ->paginate(10);
+                
+            return response()->json(['data' => $kakitangans]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */

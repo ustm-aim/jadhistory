@@ -7,6 +7,24 @@ use App\Models\KriteriaKetidakpatuhan;
 
 class KriteriaKetidakpatuhanController extends Controller
 {
+    public function search(Request $request) {
+        // Get search input request
+        $searchKriteriaKetidakpatuhanInput = $request->kriteriaKetidakpatuhanInput;
+
+        if($searchKriteriaKetidakpatuhanInput) {
+            // Get kriteria ketidakpatuhan based on searchKriteriaKetidakpatuhanInput
+            $kriteriaKetidakpatuhans = KriteriaKetidakpatuhan::join('skop_kriterias', 'kriteria_ketidakpatuhans.skopKriteriaId', '=', 'skop_kriterias.id')
+                ->where('skop_kriterias.namaSkopKriteria', 'LIKE', '%' . $searchKriteriaKetidakpatuhanInput . '%')
+                ->orWhere('kriteria_ketidakpatuhans.kodKriteriaKetidakpatuhan', 'LIKE', '%' . $searchKriteriaKetidakpatuhanInput . '%')
+                ->paginate(10);
+                
+            return response()->json(['data' => $kriteriaKetidakpatuhans]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */

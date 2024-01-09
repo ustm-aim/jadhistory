@@ -7,6 +7,22 @@ use App\Models\Bahagian;
 
 class BahagianController extends Controller
 {
+    public function search(Request $request) {
+        // Get search input request
+        $searchBahagianInput = $request->bahagianInput;
+
+        if($searchBahagianInput) {
+            // Get bahagianInput based on searchBahagianInput
+            $bahagians = Bahagian::where('namaBahagian', 'LIKE', '%' . $searchBahagianInput . '%')
+                ->paginate(10);
+                
+            return response()->json(['data' => $bahagians]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */

@@ -7,6 +7,22 @@ use App\Models\SkopSemakan;
 
 class SkopSemakanController extends Controller
 {
+    public function search(Request $request) {
+        // Get search input request
+        $searchSkopSemakanInput = $request->skopSemakanInput;
+
+        if($searchSkopSemakanInput) {
+            // Get skopSemakanInput based on searchSkopSemakanInput
+            $skopSemakans = SkopSemakan::where('namaSkopSemakan', 'LIKE', '%' . $searchSkopSemakanInput . '%')
+                ->paginate(10);
+                
+            return response()->json(['data' => $skopSemakans]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */
