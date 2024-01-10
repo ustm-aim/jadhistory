@@ -14,18 +14,6 @@ class AuditSeeder extends Seeder
     public function run(): void
     {
         Audit::create([
-            'kakitanganId' => '1',
-            'jenisAuditId' => '1',
-            'skopKriteriaId' => '1',
-            'skopSemakanId' => '1',
-            'kriteriaKetidakpatuhanId' => '1',
-            'risiko' => 'Fraud',
-            'tahunAudit' => '2022',
-            'tajukAudit' => 'Tajuk',
-            'catatan' => '-',
-        ]);
-
-        Audit::create([
             'kakitanganId' => '3',
             'jawatanKakitangan' => 'PA',
             'wilayahId' => '1',

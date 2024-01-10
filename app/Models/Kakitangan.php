@@ -15,6 +15,7 @@ class Kakitangan extends Model
     protected $fillable = [
         'namaKakitangan',
         'idKakitangan',
+        'jawatanKakitangan',
     ];
 
     public function audits(): HasMany
@@ -46,9 +47,4 @@ class Kakitangan extends Model
     {
         return $this->belongsTo(Unit::class, 'unitId', 'id');
     }
-}
-
-
-        'jawatanKakitangan',
-    ];
 }
