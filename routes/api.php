@@ -16,13 +16,6 @@ use App\Http\Controllers\CawanganController;
 use App\Http\Controllers\BahagianController;
 use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\UnitController;
-use App\Models\Bahagian;
-use App\Models\Cawangan;
-use App\Models\Jabatan;
-use App\Models\JenisAudit;
-use App\Models\Kakitangan;
-use App\Models\SkopSemakan;
-use App\Models\Wilayah;
 
 /*
 |--------------------------------------------------------------------------

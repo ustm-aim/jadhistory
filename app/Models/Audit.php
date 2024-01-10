@@ -27,6 +27,11 @@ class Audit extends Model
         'catatan',
     ];
 
+    public function kakitangan(): BelongsTo
+    {
+        return $this->belongsTo(Kakitangan::class, 'auditId', 'id');
+    }
+
     public function wilayah(): BelongsTo
     {
         return $this->belongsTo(Wilayah::class, 'wilayahId', 'id');
@@ -52,8 +57,23 @@ class Audit extends Model
         return $this->belongsTo(Unit::class, 'unitId', 'id');
     }
 
-    public function kakitangan(): BelongsTo
+    public function jenisAudit(): BelongsTo
     {
-        return $this->belongsTo(Kakitangan::class, 'auditId');
+        return $this->belongsTo(JenisAudit::class, 'jenisAuditId', 'id');
     }
+
+    public function skopKriteria(): BelongsTo
+    {
+        return $this->belongsTo(SkopKriteria::class, 'skopKriteriaId', 'id');
+    }
+    
+    public function skopSemakan(): BelongsTo
+    {
+        return $this->belongsTo(SkopSemakan::class, 'skopSemakanId', 'id');
+    }
+    
+    public function kriteriaKetidakpatuhan(): BelongsTo
+    {
+        return $this->belongsTo(KriteriaKetidakpatuhan::class, 'kriteriaKetidakpatuhanId', 'id');
+    }    
 }

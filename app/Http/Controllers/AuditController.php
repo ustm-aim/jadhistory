@@ -70,7 +70,19 @@ class AuditController extends Controller
 
         if($kakitangan) {
             // Audit data for kakitangan
-            $senaraiKetidakpatuhanKakitangan = $kakitangan->audits()->paginate(10);
+            $senaraiKetidakpatuhanKakitangan = $kakitangan->audits()
+                ->with(
+                    'kakitangan', 
+                    'wilayah', 
+                    'cawangan', 
+                    'bahagian', 
+                    'jabatan', 
+                    'unit',
+                    'jenisAudit',
+                    'skopKriteriaId',
+                    'skopSemakanId',
+                    'kriteriaKetidakpatuhanId'
+                )->paginate(10);
 
             return response()->json([
                 'maklumatKakitangan' => [

@@ -22,4 +22,9 @@ class SkopKriteria extends Model
     {
         return $this->hasMany(KriteriaKetidakpatuhan::class);
     }
+
+    public function audits(): HasMany
+    {
+        return $this->hasMany(Audit::class);
+    }
 }

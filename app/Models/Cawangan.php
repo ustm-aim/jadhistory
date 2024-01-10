@@ -29,4 +29,9 @@ class Cawangan extends Model
     {
         return $this->hasMany(Kakitangan::class);
     }
+
+    public function audits(): HasMany
+    {
+        return $this->hasMany(Audit::class);
+    }
 }
