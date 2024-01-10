@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('bahagianId')->constrained('bahagians', 'id');
             $table->string('namaJabatan');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

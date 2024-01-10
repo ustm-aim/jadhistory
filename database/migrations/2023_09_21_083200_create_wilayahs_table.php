@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('namaWilayah');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

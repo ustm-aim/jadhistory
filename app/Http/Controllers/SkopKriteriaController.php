@@ -3,23 +3,34 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\SkopKriteria;
 
 class SkopKriteriaController extends Controller
 {
+    public function search(Request $request) {
+        // Get search input request
+        $searchSkopKriteriaInput = $request->skopKriteriaInput;
+
+        if($searchSkopKriteriaInput) {
+            // Get skopKriteriaInput based on searchSkopKriteriaInput
+            $skopKriterias = SkopKriteria::where('namaSkopKriteria', 'LIKE', '%' . $searchSkopKriteriaInput . '%')
+                ->paginate(10);
+                
+            return response()->json(['data' => $skopKriterias]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        //
-    }
+        $skopKriterias = SkopKriteria::paginate(10);
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        return response()->json($skopKriterias);
     }
 
     /**
@@ -27,38 +38,80 @@ class SkopKriteriaController extends Controller
      */
     public function store(Request $request)
     {
-        //
-    }
+        $request->validate([
+            'namaSkopKriteria' => ['required', 'string', 'max:255'],
+        ]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+        $skopKriteria = SkopKriteria::create([
+            'namaSkopKriteria' => $request->namaSkopKriteria,
+        ]);
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
+        return response()->json(['success' => 'Skop Kriteria Berjaya Ditambah', 'data' => $skopKriteria], 200);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $skopKriteriaId)
     {
-        //
+        $skopKriteria = SkopKriteria::find($skopKriteriaId);
+
+        if($skopKriteria) {
+            // Check changes in request
+            $requestData = $request->only(['namaSkopKriteria']);
+            $currentData = [
+                'namaSkopKriteria' => $skopKriteria->namaSkopKriteria,
+            ];
+
+            if (empty(array_diff_assoc($requestData, $currentData))) {
+                return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
+            }
+            else {
+                // Check existing skop kriteria
+                $skopKriteriaExisted = SkopKriteria::where('namaSkopKriteria', $request->namaSkopKriteria)->first();
+
+                if($skopKriteriaExisted) {
+                    return response()->json(['error' => 'Tidak dapat merekodkan skop kriteria ini. Skop kriteria ' . strtoupper($request->namaSkopKriteria) . ' telah wujud.'], 400);
+                }
+                else {
+                    $request->validate([
+                        'namaSkopKriteria' => ['required', 'string', 'max:255'],
+                    ]);
+
+                    $skopKriteria->fill($request->only(['namaSkopKriteria']));
+                    $skopKriteria->save();
+
+                    return response()->json(['success' => 'Skop Kriteria berjaya dikemas kini.', 'data' => $skopKriteria], 200);   
+                }
+            }
+        }
+        else {
+            return response()->json(['error' => 'Skop Kriteria tidak ditemui.'], 400);   
+        }
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $skopKriteriaId)
     {
-        //
+        $skopKriteria = SkopKriteria::find($skopKriteriaId);
+
+        if($skopKriteria) {
+            return response()->json(['success' => 'Maklumat skop kriteria berjaya dipadam', 'data' => SkopKriteria::destroy(($skopKriteriaId))], 200);
+        }
+        else {
+            return response()->json(['error' => 'Maklumat skop kriteria tidak ditemui'], 404);
+        }
+    }
+
+    /**
+     * Display skop kriteria data to the front end.
+    */
+    public function getSkopKriteria()
+    {
+        $skopKriterias = SkopKriteria::all();
+
+        return response()->json($skopKriterias);
     }
 }

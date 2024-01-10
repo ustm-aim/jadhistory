@@ -3,23 +3,34 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Wilayah;
 
 class WilayahController extends Controller
 {
+    public function search(Request $request) {
+        // Get search input request
+        $searchWilayahInput = $request->wilayahInput;
+
+        if($searchWilayahInput) {
+            // Get wilayahInput based on searchWilayahInput
+            $wilayahs = Wilayah::where('namaWilayah', 'LIKE', '%' . $searchWilayahInput . '%')
+                ->paginate(10);
+                
+            return response()->json(['data' => $wilayahs]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        //
-    }
+        $wilayahs = Wilayah::paginate(10);
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        return response()->json($wilayahs);
     }
 
     /**
@@ -27,38 +38,80 @@ class WilayahController extends Controller
      */
     public function store(Request $request)
     {
-        //
-    }
+        $request->validate([
+            'namaWilayah' => ['required', 'string', 'max:255'],
+        ]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+        $wilayah = Wilayah::create([
+            'namaWilayah' => $request->namaWilayah,
+        ]);
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
+        return response()->json(['success' => 'Wilayah Berjaya Ditambah', 'data' => $wilayah], 200);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $wilayahId)
     {
-        //
+        $wilayah = Wilayah::find($wilayahId);
+
+        if($wilayah) {
+            // Check changes in request
+            $requestData = $request->only(['namaWilayah']);
+            $currentData = [
+                'namaWilayah' => $wilayah->namaWilayah,
+            ];
+
+            if (empty(array_diff_assoc($requestData, $currentData))) {
+                return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
+            }
+            else {
+                // Check existing wilayah  
+                $wilayahExisted = Wilayah::where('namawilayah', $request->namaWilayah)->first();
+
+                if($wilayahExisted) {
+                    return response()->json(['error' => 'Tidak dapat merekodkan wilayah ini. Wilayah ' . strtoupper($request->namaWilayah) . ' telah wujud.'], 400);
+                }
+                else {
+                    $request->validate([
+                        'namaWilayah' => ['required', 'string', 'max:255'],
+                    ]);
+
+                    $wilayah->fill($request->only(['namaWilayah']));
+                    $wilayah->save();
+
+                    return response()->json(['success' => 'Wilayah berjaya dikemas kini.', 'data' => $wilayah], 200);   
+                }
+            }
+        }
+        else {
+            return response()->json(['error' => 'Wilayah tidak ditemui.'], 400);   
+        }
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $wilayahId)
     {
-        //
+        $wilayah = Wilayah::find($wilayahId);
+
+        if($wilayah) {
+            return response()->json(['success' => 'Maklumat wilayah berjaya dipadam', 'data' => Wilayah::destroy(($wilayahId))], 200);
+        }
+        else {
+            return response()->json(['error' => 'Maklumat wilayah tidak ditemui'], 404);
+        }
+    }
+
+    /**
+     * Display wilayah data to the front end.
+    */
+    public function getWilayah()
+    {
+        $wilayahs = Wilayah::all();
+
+        return response()->json($wilayahs);
     }
 }

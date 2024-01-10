@@ -3,23 +3,38 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Cawangan;
 
 class CawanganController extends Controller
 {
+    public function search(Request $request) {
+        // Validate the request data
+        $searchCawanganInput = $request->validate([
+            'wilayahId' => ['required'],
+            'namaCawangan' => ['required', 'string', 'max:255'],
+        ]);
+
+        if($searchCawanganInput) {
+            // Get cawangan based on searchCawanganInput
+            $cawangans = Cawangan::where('wilayahId', $request->wilayahId)
+                ->where('namaCawangan', 'LIKE', '%' . $request->namaCawangan . '%')
+                ->paginate(10);
+
+            return response()->json(['data' => $cawangans]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        //
-    }
+        $cawangans = Cawangan::with('wilayah')->paginate(10);
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        return response()->json($cawangans);
     }
 
     /**
@@ -27,38 +42,80 @@ class CawanganController extends Controller
      */
     public function store(Request $request)
     {
-        //
-    }
+        $request->validate([
+            'wilayahId' => ['required'],
+            'namaCawangan' => ['required', 'string', 'max:255'],
+        ]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+        $cawangan = Cawangan::create([
+            'wilayahId' => $request->wilayahId,
+            'namaCawangan' => $request->namaCawangan,
+        ]);
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
+        return response()->json(['success' => 'Cawangan Berjaya Ditambah', 'data' => $cawangan], 200);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $cawanganId)
     {
-        //
+        $cawangan = Cawangan::find($cawanganId);
+
+        if($cawangan) {
+            // Check changes in request
+            $requestData = $request->only(['wilayahId', 'namaCawangan']);
+            $currentData = [
+                'wilayahId' => $cawangan->wilayahId,
+                'namaCawangan' => $cawangan->namaCawangan,
+            ];
+
+            if (empty(array_diff_assoc($requestData, $currentData))) {
+                return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
+            }
+            else {
+                // Check existing cawangan
+                $cawanganExisted = Cawangan::where('namaCawangan', $request->namaCawangan)->first();
+
+                if($cawanganExisted) {
+                    return response()->json(['error' => 'Tidak dapat merekodkan cawangan ini. Cawangan ' . strtoupper($request->namaCawangan) . ' telah wujud.'], 400);
+                }
+                else {
+                    $request->validate([
+                        'wilayahId' => ['required'],
+                        'namaCawangan' => ['required', 'string', 'max:255'],
+                    ]);
+
+                    $cawangan->fill($request->only(['wilayahId', 'namaCawangan']));
+                    $cawangan->save();
+
+                    return response()->json(['success' => 'Cawangan berjaya dikemas kini.', 'data' => $cawangan], 200);   
+                }
+            }
+        }
+        else {
+            return response()->json(['error' => 'Cawangan tidak ditemui.'], 400);   
+        }
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $cawanganId)
     {
-        //
+        $cawangan = Cawangan::find($cawanganId);
+
+        if($cawangan) {
+            return response()->json(['success' => 'Maklumat cawangan berjaya dipadam', 'data' => Cawangan::destroy(($cawanganId))], 200);
+        }
+        else {
+            return response()->json(['error' => 'Maklumat cawangan tidak ditemui'], 404);
+        }
+    }
+
+    public function getCawangan() {
+        $cawangans = Cawangan::all();
+
+        return response()->json($cawangans);
     }
 }

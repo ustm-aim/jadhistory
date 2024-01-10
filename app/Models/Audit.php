@@ -4,13 +4,19 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Audit extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'kaitanganId',
+        'kakitanganId',
+        'wilayahId',
+        'cawanganId',
+        'bahagianId',
+        'jabatanId',
+        'unitId',
         'jenisAuditId',
         'skopKriteriaId',
         'skopSemakanId',
@@ -20,4 +26,54 @@ class Audit extends Model
         'tajukAudit',
         'catatanAudit',
     ];
+
+    public function kakitangan(): BelongsTo
+    {
+        return $this->belongsTo(Kakitangan::class, 'auditId', 'id');
+    }
+
+    public function wilayah(): BelongsTo
+    {
+        return $this->belongsTo(Wilayah::class, 'wilayahId', 'id');
+    }
+
+    public function cawangan(): BelongsTo
+    {
+        return $this->belongsTo(Cawangan::class, 'cawanganId', 'id');
+    }
+
+    public function bahagian(): BelongsTo
+    {
+        return $this->belongsTo(Bahagian::class, 'bahagianId', 'id');
+    }
+
+    public function jabatan(): BelongsTo
+    {
+        return $this->belongsTo(Jabatan::class, 'jabatanId', 'id');
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class, 'unitId', 'id');
+    }
+
+    public function jenisAudit(): BelongsTo
+    {
+        return $this->belongsTo(JenisAudit::class, 'jenisAuditId', 'id');
+    }
+
+    public function skopKriteria(): BelongsTo
+    {
+        return $this->belongsTo(SkopKriteria::class, 'skopKriteriaId', 'id');
+    }
+    
+    public function skopSemakan(): BelongsTo
+    {
+        return $this->belongsTo(SkopSemakan::class, 'skopSemakanId', 'id');
+    }
+    
+    public function kriteriaKetidakpatuhan(): BelongsTo
+    {
+        return $this->belongsTo(KriteriaKetidakpatuhan::class, 'kriteriaKetidakpatuhanId', 'id');
+    }    
 }
