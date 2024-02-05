@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\User;
 
 class TetapanPenggunaController extends Controller
 {
@@ -26,7 +27,12 @@ class TetapanPenggunaController extends Controller
         $users = User::where('status', 'tangguh')->get();
     }
 
-    private function getSenaraiPengguna() {}
+    public function getSenaraiPengguna() {
+        $alluser = User::all();
+
+        return response()->json(['data'=>$alluser], 200);
+
+    }
 
     /**
      * Show the form for creating a new resource.

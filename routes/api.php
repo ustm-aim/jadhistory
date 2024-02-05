@@ -16,6 +16,8 @@ use App\Http\Controllers\CawanganController;
 use App\Http\Controllers\BahagianController;
 use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\loginController;
 
 /*
 |--------------------------------------------------------------------------
@@ -59,8 +61,9 @@ Route::prefix('tetapan-pengguna')->group(function () {
     Route::put('/permohonan-akses', [TetapanPenggunaController::class, '']);
 
     // Senarai Pengguna
-    Route::put('/senarai-pengguna', [TetapanPenggunaController::class, '']);
+    Route::get('/senarai-pengguna', [TetapanPenggunaController::class, 'getSenaraiPengguna']);
 });
+Route::Post('/signin',[loginController::class, 'sign_In']);
 
 // Tetapan Kriteria
 Route::prefix('tetapan-kriteria')->group(function () {
