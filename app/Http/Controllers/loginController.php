@@ -26,7 +26,7 @@ class loginController extends Controller
     {
         return response()->json($rs, 200);
     }else{
-        return "wrong password";
+        return "kata laluan tidak betul";
     }
 }
 }
