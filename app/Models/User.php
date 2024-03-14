@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
@@ -21,8 +23,9 @@ class User extends Authenticatable
         'idAuditor',
         'namaAuditor',
         'emelAuditor',
-        'passwordAuditor',
+        'kataLaluanAuditor',
         'statusAuditor',
+        'perananId'
     ];
 
     /**
@@ -31,7 +34,7 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $hidden = [
-        'passwordAuditor',
+        'kataLaluanAuditor',
         'remember_token',
     ];
 
@@ -42,6 +45,16 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
-        'passwordAuditor' => 'hashed',
+        'kataLaluanAuditor' => 'hashed',
     ];
+
+    public function peranan(): BelongsTo
+    {
+        return $this->belongsTo(Peranan::class, 'perananId');
+    }
+
+    public function superAdmins(): HasMany
+    {
+        return $this->hasMany(SuperUser::class, 'userId');
+    }
 }

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('namaAuditor');
             $table->string('emelAuditor')->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('passwordAuditor');
+            $table->string('kataLaluanAuditor');
             $table->rememberToken();
             $table->enum('statusAuditor', ['tangguh', 'benar', 'sekat']);
             $table->timestamps();
