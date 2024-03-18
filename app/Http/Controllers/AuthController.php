@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
@@ -37,7 +36,7 @@ class AuthController extends Controller
             ], 200);
         } else {
             return response()->json([
-                'error' => 'Tiada maklumat kakitangan ditemui atau kata laluan tidak sah'
+                'error' => 'Tiada maklumat kakitangan ditemui atau kata laluan tidak sah.'
             ], 401);
         }
     }
@@ -56,7 +55,7 @@ class AuthController extends Controller
                 'max:255',
                 Rule::unique(User::class),
             ],
-            'kataLaluanAuditor' => $this->passwordRules() + ['confirmed'],
+            'kataLaluanAuditor' => $this->passwordRules(),
         ]);
 
         $user = User::create([
