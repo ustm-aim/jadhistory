@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\TetapanProfilController;
 use App\Http\Controllers\PelaporanController;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\LaporanController;
@@ -45,6 +46,9 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+
+    // Tetapan Profil Pengguna
+    Route::put('/set-kata-laluan', [TetapanProfilController::class, 'resetPassword']);
 
     // Pelaporan
     Route::prefix('pelaporan')->group(function () {
