@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PerananController;
 use App\Http\Controllers\TetapanProfilController;
 use App\Http\Controllers\PelaporanController;
 use App\Http\Controllers\AuditController;
@@ -18,9 +19,6 @@ use App\Http\Controllers\CawanganController;
 use App\Http\Controllers\BahagianController;
 use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\UnitController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\loginController;
-use Illuminate\Support\Facades\Auth;
 
 /*
 |--------------------------------------------------------------------------
@@ -47,6 +45,9 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         return $request->user();
     });
 
+    // Get peranan
+    Route::get('/get-peranan', [PerananController::class, 'getPeranan']);
+
     // Tetapan Profil Pengguna
     Route::put('/set-kata-laluan', [TetapanProfilController::class, 'resetPassword']);
 
@@ -72,12 +73,6 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     // Tetapan Pengguna
     Route::prefix('tetapan-pengguna')->group(function () {
         Route::get('/tetapan-akses-pengguna', [TetapanPenggunaController::class, 'index']);
-
-        // Permohonan Akses
-        Route::put('/permohonan-akses', [TetapanPenggunaController::class, '']);
-
-        // Senarai Pengguna
-        Route::get('/senarai-pengguna', [TetapanPenggunaController::class, 'getSenaraiPengguna']);
     });
 
     // Tetapan Kriteria

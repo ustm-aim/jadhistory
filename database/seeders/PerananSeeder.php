@@ -13,8 +13,8 @@ class PerananSeeder extends Seeder
      */
     public function run(): void
     {
-        Peranan::create(['namaPeranan' => 'USER']);
+        Peranan::create(['namaPeranan' => 'Pengguna']);
         
-        Peranan::create(['namaPeranan' => 'SUPER USER']);
+        Peranan::create(['namaPeranan' => 'Admin']);
     }
 }

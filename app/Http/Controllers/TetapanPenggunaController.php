@@ -9,29 +9,30 @@ use App\Models\User;
 class TetapanPenggunaController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display list of access request & user list
      */
     public function index()
     {
         // Access private function
-        $permohonanAkses = $this->getPermohonanAkses();
-        $senaraiPengguna = $this->getSenaraiPengguna();
+        $permohonanAkses = $this->getAccessRequest();
+        $senaraiPengguna = $this->getUserList();
 
         return response()->json([
-            'permohonanAksesData' => $permohonanAkses,
-            'senaraiPenggunaData' => $senaraiPengguna,
-        ]);
+            'permohonanAkses' => $permohonanAkses,
+            'senaraiPengguna' => $senaraiPengguna,
+        ], 200);
     }
 
-    private function getPermohonanAkses() {
-        $users = User::where('status', 'tangguh')->get();
+    private function getAccessRequest()
+    {
+        return User::where('statusAuditor', 'tangguh')->paginate(10);
     }
 
-    public function getSenaraiPengguna() {
-        $alluser = User::all();
-
-        return response()->json(['data'=>$alluser], 200);
-
+    public function getUserList()
+    {
+        return User::with('peranan')
+            ->whereIn('statusAuditor', ['benar', 'sekat'])
+            ->paginate(10);
     }
 
     /**
