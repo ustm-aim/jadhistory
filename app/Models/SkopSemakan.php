@@ -15,6 +15,11 @@ class SkopSemakan extends Model
         'namaSkopSemakan',
     ];
 
+    public function skopKriterias(): HasMany
+    {
+        return $this->hasMany(SkopKriteria::class);
+    }
+
     public function audits(): HasMany
     {
         return $this->hasMany(Audit::class);
