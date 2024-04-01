@@ -13,28 +13,20 @@ class JenisAuditSeeder extends Seeder
      */
     public function run(): void
     {
-        $firstJenisAudit = JenisAudit::create([
-            'namaJenisAudit' => 'GRC',
-        ]);
+        JenisAudit::create(['namaJenisAudit' => 'GRC']);
 
-        $secondJenisAudit = JenisAudit::create([
-            'namaJenisAudit' => 'IT AUDIT',
-        ]);
+        JenisAudit::create(['namaJenisAudit' => 'IT AUDIT']);
 
-        $thirdJenisAudit = JenisAudit::create([
-            'namaJenisAudit' => 'SIASATAN KHAS',
-        ]);
+        JenisAudit::create(['namaJenisAudit' => 'SIASATAN/KHAS']);
 
-        $fourthJenisAudit = JenisAudit::create([
-            'namaJenisAudit' => 'PENGESAHAN ROMPAKAN',
-        ]);
+        JenisAudit::create(['namaJenisAudit' => 'PENGESAHAN ROMPAKAN']);
 
-        $fifthJenisAudit = JenisAudit::create([
-            'namaJenisAudit' => 'PENGURUSAN',
-        ]);
+        JenisAudit::create(['namaJenisAudit' => 'PENGURUSAN']);
 
-        $sixthJenisAudit = JenisAudit::create([
-            'namaJenisAudit' => 'SUSULAN',
-        ]);
+        JenisAudit::create(['namaJenisAudit' => 'SUSULAN']);
+
+        JenisAudit::create(['namaJenisAudit' => 'FINANCIAL REVIEW']);
+
+        JenisAudit::create(['namaJenisAudit' => 'KAJIAN KHAS']);
     }
 }

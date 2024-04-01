@@ -13,32 +13,38 @@ class JabatanSeeder extends Seeder
      */
     public function run(): void
     {
-        $firstJabatan = Jabatan::create([
+        // BAHAGIAN PERUNDANGAN, GOVERNANS, DAN SEKRETRIAT LEMBAGA
+        Jabatan::create([
             'bahagianId' => '1',
             'namaJabatan' => 'JABATAN PERUNDANGAN',
         ]);
 
-        $secondJabatan = Jabatan::create([
+        // BAHAGIAN KEUSAHAWANAN
+        Jabatan::create([
             'bahagianId' => '2',
             'namaJabatan' => 'JABATAN KEUSAHAWANAN',
         ]);
 
-        $thirdJabatan = Jabatan::create([
+        // BAHAGIAN OPERASI LAPANGAN
+        Jabatan::create([
             'bahagianId' => '3',
             'namaJabatan' => 'JABATAN OPERASI LAPANGAN',
         ]);
 
-        $fourthJabatan = Jabatan::create([
+        // BAHAGIAN PENGURUSAN MAKLUMAT DAN TEKNOLOGI
+        Jabatan::create([
             'bahagianId' => '4',
             'namaJabatan' => 'TIADA',
         ]);
 
-        $fifthJabatan = Jabatan::create([
+        // BAHAGIAN AUDIT DALAMAN
+        Jabatan::create([
             'bahagianId' => '5',
             'namaJabatan' => 'JABATAN AUDIT DALAMAN',
         ]);
 
-        $sixthJabatan = Jabatan::create([
+        // BAHAGIAN PEMBIAYAAN, PERANCANGAN DAN BAJET
+        Jabatan::create([
             'bahagianId' => '6',
             'namaJabatan' => 'JABATAN KEWANGAN',
         ]);

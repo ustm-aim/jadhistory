@@ -13,16 +13,16 @@ class SkopSemakanSeeder extends Seeder
      */
     public function run(): void
     {
-        $firstSkopSemakan = SkopSemakan::create([
-            'namaSkopSemakan' => 'PENGURUSAN OPERASI',
-        ]);
-
-        $secondSkopSemakan = SkopSemakan::create([
+        SkopSemakan::create([
             'namaSkopSemakan' => 'PENGURUSAN KEWANGAN',
         ]);
 
-        $thirdSkopSemakan = SkopSemakan::create([
-            'namaSkopSemakan' => 'PENGURUSAN SUMBER MANUSIA & PENTADBIRAN',
+        SkopSemakan::create([
+            'namaSkopSemakan' => 'PENGURUSAN OPERASI',
+        ]);
+
+        SkopSemakan::create([
+            'namaSkopSemakan' => 'PENGURUSAN SUMBER MANUSIA DAN PENTADBIRAN',
         ]);
     }
 }

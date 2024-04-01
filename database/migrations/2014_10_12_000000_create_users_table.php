@@ -19,7 +19,7 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('kataLaluanAuditor');
             $table->rememberToken();
-            $table->enum('statusAuditor', ['tangguh', 'benar', 'sekat']);
+            $table->enum('statusAuditor', ['TANGGUH', 'BENAR', 'SEKAT']);
             $table->timestamps();
         });
     }

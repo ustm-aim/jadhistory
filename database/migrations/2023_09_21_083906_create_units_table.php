@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('units', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('bahagianId')->constrained('bahagians', 'id');
             $table->foreignId('jabatanId')->constrained('jabatans', 'id');
             $table->string('namaUnit');
             $table->timestamps();

@@ -13,28 +13,26 @@ class WilayahSeeder extends Seeder
      */
     public function run(): void
     {
-        $firstWilayah = Wilayah::create([
-            'namaWilayah' => 'PULAU PINANG/PERLIS',
-        ]);
+        Wilayah::create(['namaWilayah' => 'PULAU PINANG/PERLIS']);
 
-        $secondWilayah = Wilayah::create([
-            'namaWilayah' => 'KEDAH',
-        ]);
+        Wilayah::create(['namaWilayah' => 'KEDAH']);
 
-        $thirdWilayah = Wilayah::create([
-            'namaWilayah' => 'PERAK',
-        ]);
+        Wilayah::create(['namaWilayah' => 'PERAK']);
 
-        $fourthWilayah = Wilayah::create([
-            'namaWilayah' => 'KELANTAN',
-        ]);
+        Wilayah::create(['namaWilayah' => 'KELANTAN']);
 
-        $fifthWilayah = Wilayah::create([
-            'namaWilayah' => 'SABAH',
-        ]);
+        Wilayah::create(['namaWilayah' => 'SABAH']);
 
-        $sixthWilayah = Wilayah::create([
-            'namaWilayah' => 'TERENGGANU',
-        ]);
+        Wilayah::create(['namaWilayah' => 'TERENGGANU']);
+
+        Wilayah::create(['namaWilayah' => 'PAHANG']);
+
+        Wilayah::create(['namaWilayah' => 'SELANGOR/KL']);
+
+        Wilayah::create(['namaWilayah' => 'SEMBILAN/MELAKA']);
+
+        Wilayah::create(['namaWilayah' => 'JOHOR']);
+
+        Wilayah::create(['namaWilayah' => 'SARAWAK']);
     }
 }

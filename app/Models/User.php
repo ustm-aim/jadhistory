@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Notifications\MailResetPasswordNotification;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Contracts\Auth\CanResetPassword;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -47,6 +49,18 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'kataLaluanAuditor' => 'hashed',
     ];
+
+    // Define email attribute
+    public function getEmailAttribute()
+    {
+        return $this->emelAuditor;
+    }
+
+    // Define email setter
+    public function setEmailAttribute($value)
+    {
+        $this->attributes['emelAuditor'] = $value;
+    }
 
     public function peranan(): BelongsTo
     {

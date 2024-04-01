@@ -4,9 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class SkopKriteria extends Model
 {
@@ -22,12 +22,9 @@ class SkopKriteria extends Model
         return $this->belongsTo(SkopSemakan::class, 'skopSemakanId', 'id');
     }
 
-    /**
-     * Get the kriteria ketidakpatuhans for the skop kriteria.
-    */
-    public function kriteriaKetidakpatuhans(): HasMany
+    public function aktivitiSemakans(): HasMany
     {
-        return $this->hasMany(KriteriaKetidakpatuhan::class);
+        return $this->hasMany(AktivitiSemakan::class);
     }
 
     public function audits(): HasMany

@@ -13,12 +13,12 @@ class SuperUserSeeder extends Seeder
      */
     public function run(): void
     {
-        $firstAdmin = SuperUser::create([
-            'userId' => '1',
-        ]);
+        SuperUser::create(['userId' => '1']);
 
-        $secondAdmin = SuperUser::create([
-            'userId' => '5',
-        ]);
+        SuperUser::create(['userId' => '2']);
+
+        SuperUser::create(['userId' => '3']);
+
+        SuperUser::create(['userId' => '4']);
     }
 }

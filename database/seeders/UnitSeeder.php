@@ -13,38 +13,44 @@ class UnitSeeder extends Seeder
      */
     public function run(): void
     {
-        $firstUnit = Unit::create([
-            'bahagianId' => '1',
+        // BAHAGIAN PERUNDANGAN, GOVERNANS, DAN SEKRETRIAT LEMBAGA
+        // JABATAN PERUNDANGAN
+        Unit::create([
             'jabatanId' => '1',
             'namaUnit' => 'UNIT HAL EHWAL LEMBAGA',
         ]);
 
-        $secondUnit = Unit::create([
-            'bahagianId' => '2',
+        // BAHAGIAN KEUSAHAWANAN
+        // JABATAN KEUSAHAWANAN
+        Unit::create([
             'jabatanId' => '2',
             'namaUnit' => 'UNIT PEMBANGUNAN USAHAWAN',
         ]);
 
-        $thirdUnit = Unit::create([
-            'bahagianId' => '3',
+        // BAHAGIAN OPERASI LAPANGAN
+        // JABATAN OPERASI LAPANGAN
+        Unit::create([
             'jabatanId' => '3',
             'namaUnit' => 'TIADA',
         ]);
 
-        $fourthUnit = Unit::create([
-            'bahagianId' => '4',
+        // BAHAGIAN PENGURUSAN MAKLUMAT DAN TEKNOLOGI
+        // TIADA JABATAN
+        Unit::create([
             'jabatanId' => '4',
             'namaUnit' => 'UNIT SISTEM TEKNOLOLGI MAKLUMAT',
         ]);
 
-        $fifthUnit = Unit::create([
-            'bahagianId' => '5',
+        // BAHAGIAN AUDIT DALAMAN
+        // JABATAN AUDIT DALAMAN
+        Unit::create([
             'jabatanId' => '5',
             'namaUnit' => 'TIADA',
         ]);
 
-        $sixthUnit = Unit::create([
-            'bahagianId' => '6',
+        // BAHAGIAN PEMBIAYAAN, PERANCANGAN DAN BAJET
+        // JABATAN KEWANGAN
+        Unit::create([
             'jabatanId' => '6',
             'namaUnit' => 'UNITPEMBIAYAAN',
         ]);
