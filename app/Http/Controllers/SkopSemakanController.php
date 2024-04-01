@@ -15,7 +15,7 @@ class SkopSemakanController extends Controller
             // Get skopSemakanInput based on searchSkopSemakanInput
             $skopSemakans = SkopSemakan::where('namaSkopSemakan', 'LIKE', '%' . $searchSkopSemakanInput . '%')
                 ->paginate(10);
-                
+
             return response()->json(['data' => $skopSemakans]);
         }
         else {
@@ -81,12 +81,12 @@ class SkopSemakanController extends Controller
                     $skopSemakan->fill($request->only(['namaSkopSemakan']));
                     $skopSemakan->save();
 
-                    return response()->json(['success' => 'Skop Semakan berjaya dikemas kini.', 'data' => $skopSemakan], 200);   
+                    return response()->json(['success' => 'Skop Semakan berjaya dikemas kini.', 'data' => $skopSemakan], 200);
                 }
             }
         }
         else {
-            return response()->json(['error' => 'Skop Semakan tidak ditemui.'], 400);   
+            return response()->json(['error' => 'Skop Semakan tidak ditemui.'], 400);
         }
     }
 
@@ -103,5 +103,15 @@ class SkopSemakanController extends Controller
         else {
             return response()->json(['error' => 'Maklumat skop semakan tidak ditemui'], 404);
         }
+    }
+
+    /**
+     * Display skop semakan data to the front end.
+    */
+    public function getSkopSemakan()
+    {
+        $skopSemakans = SkopSemakan::all();
+
+        return response()->json($skopSemakans);
     }
 }

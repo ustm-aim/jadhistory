@@ -8,14 +8,21 @@ use App\Models\SkopKriteria;
 class SkopKriteriaController extends Controller
 {
     public function search(Request $request) {
+
+        $searchSkopKriteriaInput = $request->validate([
+            'skopSemakanId' => ['required'],
+            'namaSkopKriteria' => ['required', 'string', 'max:255'],
+        ]);
+
         // Get search input request
-        $searchSkopKriteriaInput = $request->skopKriteriaInput;
+       // $searchSkopKriteriaInput = $request->skopKriteriaInput;
 
         if($searchSkopKriteriaInput) {
             // Get skopKriteriaInput based on searchSkopKriteriaInput
-            $skopKriterias = SkopKriteria::where('namaSkopKriteria', 'LIKE', '%' . $searchSkopKriteriaInput . '%')
+            $skopKriterias = SkopKriteria::where('skopSemakanId', $request->skopSemakanId)
+                ->where('namaSkopKriteria', 'LIKE', '%' . $request->namaSkopKriteria . '%')
                 ->paginate(10);
-                
+
             return response()->json(['data' => $skopKriterias]);
         }
         else {
@@ -28,7 +35,7 @@ class SkopKriteriaController extends Controller
      */
     public function index()
     {
-        $skopKriterias = SkopKriteria::paginate(10);
+        $skopKriterias = SkopKriteria::with('skopSemakan')->paginate(1);
 
         return response()->json($skopKriterias);
     }
@@ -39,10 +46,12 @@ class SkopKriteriaController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'skopSemakanId' => ['required'],
             'namaSkopKriteria' => ['required', 'string', 'max:255'],
         ]);
 
         $skopKriteria = SkopKriteria::create([
+            'skopSemakanId' => $request->skopSemakanId,
             'namaSkopKriteria' => $request->namaSkopKriteria,
         ]);
 
@@ -58,8 +67,9 @@ class SkopKriteriaController extends Controller
 
         if($skopKriteria) {
             // Check changes in request
-            $requestData = $request->only(['namaSkopKriteria']);
+            $requestData = $request->only(['skopSemakanId','namaSkopKriteria']);
             $currentData = [
+                'skopSemakanId' => $skopKriteria->skopSemakanId,
                 'namaSkopKriteria' => $skopKriteria->namaSkopKriteria,
             ];
 
@@ -75,18 +85,19 @@ class SkopKriteriaController extends Controller
                 }
                 else {
                     $request->validate([
+                        'skopSemakanId' => ['required'],
                         'namaSkopKriteria' => ['required', 'string', 'max:255'],
                     ]);
 
-                    $skopKriteria->fill($request->only(['namaSkopKriteria']));
+                    $skopKriteria->fill($request->only(['skopSemakanId', 'namaSkopKriteria']));
                     $skopKriteria->save();
 
-                    return response()->json(['success' => 'Skop Kriteria berjaya dikemas kini.', 'data' => $skopKriteria], 200);   
+                    return response()->json(['success' => 'Skop Kriteria berjaya dikemas kini.', 'data' => $skopKriteria], 200);
                 }
             }
         }
         else {
-            return response()->json(['error' => 'Skop Kriteria tidak ditemui.'], 400);   
+            return response()->json(['error' => 'Skop Kriteria tidak ditemui.'], 400);
         }
     }
 
