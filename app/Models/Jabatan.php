@@ -21,7 +21,7 @@ class Jabatan extends Model
     {
         return $this->belongsTo(Bahagian::class, 'bahagianId', 'id');
     }
-    
+
     public function jabatans(): HasMany
     {
         return $this->hasMany(Jabatan::class);
@@ -30,11 +30,6 @@ class Jabatan extends Model
     public function units(): HasMany
     {
         return $this->hasMany(Unit::class);
-    }
-
-    public function kakitangans(): HasMany
-    {
-        return $this->hasMany(Kakitangan::class);
     }
 
     public function audits(): HasMany

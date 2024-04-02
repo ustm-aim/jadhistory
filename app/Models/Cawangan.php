@@ -16,15 +16,10 @@ class Cawangan extends Model
         'wilayahId',
         'namaCawangan',
     ];
-    
+
     public function wilayah(): BelongsTo
     {
         return $this->belongsTo(Wilayah::class, 'wilayahId', 'id');
-    }
-
-    public function kakitangans(): HasMany
-    {
-        return $this->hasMany(Kakitangan::class);
     }
 
     public function audits(): HasMany

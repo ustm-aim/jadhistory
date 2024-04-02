@@ -25,11 +25,6 @@ class Bahagian extends Model
         return $this->hasMany(Unit::class);
     }
 
-    public function kakitangans(): HasMany
-    {
-        return $this->hasMany(Kakitangan::class);
-    }
-
     public function audits(): HasMany
     {
         return $this->hasMany(Audit::class);
