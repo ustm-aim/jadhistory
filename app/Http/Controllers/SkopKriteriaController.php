@@ -35,7 +35,7 @@ class SkopKriteriaController extends Controller
      */
     public function index()
     {
-        $skopKriterias = SkopKriteria::with('skopSemakan')->paginate(1);
+        $skopKriterias = SkopKriteria::with('skopSemakan')->paginate(10);
 
         return response()->json($skopKriterias);
     }

@@ -10,8 +10,9 @@ use App\Http\Controllers\AuditController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\TetapanPenggunaController;
 use App\Http\Controllers\KriteriaKetidakpatuhanController;
-use App\Http\Controllers\SkopKriteriaController;
 use App\Http\Controllers\SkopSemakanController;
+use App\Http\Controllers\SkopKriteriaController;
+use App\Http\Controllers\AktivitiSemakanController;
 use App\Http\Controllers\JenisAuditController;
 use App\Http\Controllers\KakitanganController;
 use App\Http\Controllers\WilayahController;
@@ -39,7 +40,7 @@ Route::prefix('auth')->group(function () {
         ->middleware('auth:sanctum');
 });
 
-Route::group(['middleware' => ['auth:sanctum']], function () {
+// Route::group(['middleware' => ['auth:sanctum']], function () {
     // Get information about the authenticated user
     Route::get('/user', function (Request $request) {
         return $request->user();
@@ -77,11 +78,24 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
     // Tetapan Kriteria
     Route::prefix('tetapan-kriteria')->group(function () {
-        Route::post('/carian-kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'search']);
-        Route::get('/kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'index']);
-        Route::post('/kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'store']);
-        Route::put('/kriteria-ketidakpatuhan/{kriteriaKetidakpatuhanId}', [KriteriaKetidakpatuhanController::class, 'update']);
-        Route::delete('/kriteria-ketidakpatuhan/{kriteriaKetidakpatuhanId}', [KriteriaKetidakpatuhanController::class, 'destroy']);
+        Route::post('/carian-kakitangan', [KakitanganController::class, 'search']);
+        Route::get('/kakitangan', [KakitanganController::class, 'index']);
+        Route::post('/kakitangan', [KakitanganController::class, 'store']);
+        Route::put('/kakitangan/{kakitanganId}', [KakitanganController::class, 'update']);
+        Route::delete('/kakitangan/{kakitanganId}', [KakitanganController::class, 'destroy']);
+
+        Route::post('/carian-jenis-audit', [JenisAuditController::class, 'search']);
+        Route::get('/jenis-audit', [JenisAuditController::class, 'index']);
+        Route::post('/jenis-audit', [JenisAuditController::class, 'store']);
+        Route::put('/jenis-audit/{jenisAuditId}', [JenisAuditController::class, 'update']);
+        Route::delete('/jenis-audit/{jenisAuditId}', [JenisAuditController::class, 'destroy']);
+
+        Route::post('/carian-skop-semakan', [SkopSemakanController::class, 'search']);
+        Route::get('/skop-semakan', [SkopSemakanController::class, 'index']);
+        Route::post('/skop-semakan', [SkopSemakanController::class, 'store']);
+        Route::put('/skop-semakan/{skopSemakanId}', [SkopSemakanController::class, 'update']);
+        Route::delete('/skop-semakan/{skopSemakanId}', [SkopSemakanController::class, 'destroy']);
+        Route::get('/skop-semakan/display-skop-semakan', [SkopSemakanController::class, 'getSkopSemakan']);
 
         Route::post('/carian-skop-kriteria', [SkopKriteriaController::class, 'search']);
         Route::get('/skop-kriteria', [SkopKriteriaController::class, 'index']);
@@ -90,23 +104,18 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::delete('/skop-kriteria/{skopKriteriaId}', [SkopKriteriaController::class, 'destroy']);
         Route::get('/skop-kriteria/display-skop-kriteria', [SkopKriteriaController::class, 'getSkopKriteria']); // Display skop kriteria data to the front end
 
-        Route::post('/carian-skop-semakan', [SkopSemakanController::class, 'search']);
-        Route::get('/skop-semakan', [SkopSemakanController::class, 'index']);
-        Route::post('/skop-semakan', [SkopSemakanController::class, 'store']);
-        Route::put('/skop-semakan/{skopSemakanId}', [SkopSemakanController::class, 'update']);
-        Route::delete('/skop-semakan/{skopSemakanId}', [SkopSemakanController::class, 'destroy']);
+        Route::post('/carian-aktiviti-semakan', [AktivitiSemakanController::class, 'search']);
+        Route::get('/aktiviti-semakan', [AktivitiSemakanController::class, 'index']);
+        Route::post('/aktiviti-semakan', [AktivitiSemakanController::class, 'store']);
+        Route::put('/aktiviti-semakan/{aktivitiSemakanId}', [AktivitiSemakanController::class, 'update']);
+        Route::delete('/aktiviti-semakan/{aktivitiSemakanId}', [AktivitiSemakanController::class, 'destroy']);
+        Route::get('/aktiviti-semakan/display-aktiviti-semakan', [AktivitiSemakanController::class, 'getAktivitiSemakan']);
 
-        Route::post('/carian-jenis-audit', [JenisAuditController::class, 'search']);
-        Route::get('/jenis-audit', [JenisAuditController::class, 'index']);
-        Route::post('/jenis-audit', [JenisAuditController::class, 'store']);
-        Route::put('/jenis-audit/{jenisAuditId}', [JenisAuditController::class, 'update']);
-        Route::delete('/jenis-audit/{jenisAuditId}', [JenisAuditController::class, 'destroy']);
-
-        Route::post('/carian-kakitangan', [KakitanganController::class, 'search']);
-        Route::get('/kakitangan', [KakitanganController::class, 'index']);
-        Route::post('/kakitangan', [KakitanganController::class, 'store']);
-        Route::put('/kakitangan/{kakitanganId}', [KakitanganController::class, 'update']);
-        Route::delete('/kakitangan/{kakitanganId}', [KakitanganController::class, 'destroy']);
+        Route::post('/carian-kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'search']);
+        Route::get('/kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'index']);
+        Route::post('/kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'store']);
+        Route::put('/kriteria-ketidakpatuhan/{kriteriaKetidakpatuhanId}', [KriteriaKetidakpatuhanController::class, 'update']);
+        Route::delete('/kriteria-ketidakpatuhan/{kriteriaKetidakpatuhanId}', [KriteriaKetidakpatuhanController::class, 'destroy']);
 
         Route::post('/carian-wilayah', [WilayahController::class, 'search']);
         Route::get('/wilayah', [WilayahController::class, 'index']);
@@ -143,4 +152,4 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::delete('/unit/{unitId}', [UnitController::class, 'destroy']);
         Route::get('/unit/display-unit', [UnitController::class, 'getUnit']); // Display wilayah data to the front end
     });
-});
+// });
