@@ -14,7 +14,7 @@ class UnitController extends Controller
             'jabatanId' => ['required'],
             'namaUnit' => ['required', 'string', 'max:255'],
         ]);
-    
+
         // Check if validation passes
         if ($searchUnitInput) {
             // Get units based on searchUnitInput
@@ -22,7 +22,7 @@ class UnitController extends Controller
                 ->where('jabatanId', $request->jabatanId)
                 ->where('namaUnit', 'LIKE', '%' . $request->namaUnit . '%')
                 ->paginate(10);
-    
+
             return response()->json(['data' => $units]);
         } else {
             return response()->json(['error' => 'Tiada medan data'], 400);
@@ -34,7 +34,7 @@ class UnitController extends Controller
      */
     public function index()
     {
-        $units = Unit::with('bahagian', 'jabatan')->paginate(10);
+        $units = Unit::with('jabatan', 'jabatan.bahagian')->paginate(10);
 
         return response()->json($units);
     }
@@ -95,12 +95,12 @@ class UnitController extends Controller
                     $unit->fill($request->only(['bahagianId', 'jabatanId', 'namaUnit']));
                     $unit->save();
 
-                    return response()->json(['success' => 'Unit berjaya dikemas kini.', 'data' => $unit], 200);   
+                    return response()->json(['success' => 'Unit berjaya dikemas kini.', 'data' => $unit], 200);
                 }
             }
         }
         else {
-            return response()->json(['error' => 'Unit tidak ditemui.'], 400);   
+            return response()->json(['error' => 'Unit tidak ditemui.'], 400);
         }
     }
 

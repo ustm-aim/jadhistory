@@ -19,7 +19,7 @@ class JabatanController extends Controller
             $jabatans = Jabatan::where('bahagianId', $request->bahagianId)
                 ->where('namaJabatan', 'LIKE', '%' . $request->namaJabatan . '%')
                 ->paginate(10);
-                
+
             return response()->json(['data' => $jabatans]);
         }
         else {
@@ -89,12 +89,12 @@ class JabatanController extends Controller
                     $jabatan->fill($request->only(['bahagianId', 'namaJabatan']));
                     $jabatan->save();
 
-                    return response()->json(['success' => 'Jabatan berjaya dikemas kini.', 'data' => $jabatan], 200);   
+                    return response()->json(['success' => 'Jabatan berjaya dikemas kini.', 'data' => $jabatan], 200);
                 }
             }
         }
         else {
-            return response()->json(['error' => 'Jabatan tidak ditemui.'], 400);   
+            return response()->json(['error' => 'Jabatan tidak ditemui.'], 400);
         }
     }
 
