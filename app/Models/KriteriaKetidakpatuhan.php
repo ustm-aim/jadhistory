@@ -13,10 +13,14 @@ class KriteriaKetidakpatuhan extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'skopKriteriaId',
-        'kodKriteriaKetidakpatuhan',
+        'aktivitiSemakanId',
         'namaKriteriaKetidakpatuhan',
     ];
+
+    public function skopSemakan(): BelongsTo
+    {
+        return $this->belongsTo(SkopSemakan::class, 'skopSemakanId', 'id');
+    }
 
     public function skopKriteria(): BelongsTo
     {
@@ -25,7 +29,7 @@ class KriteriaKetidakpatuhan extends Model
 
     public function aktivitiSemakan(): BelongsTo
     {
-        return $this->belongsTo(AktivitiSemakan::class, 'aktivitiSemakan', 'id');
+        return $this->belongsTo(AktivitiSemakan::class, 'aktivitiSemakanId', 'id');
     }
 
     public function audits(): HasMany
