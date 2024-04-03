@@ -17,6 +17,11 @@ class AktivitiSemakan extends Model
         'namaAktivitiSemakan',
     ];
 
+    public function skopSemakan(): BelongsTo
+    {
+        return $this->belongsTo(SkopSemakan::class, 'skopSemakanId', 'id');
+    }
+
     public function skopKriteria(): BelongsTo
     {
         return $this->belongsTo(SkopKriteria::class, 'skopKriteriaId', 'id');
