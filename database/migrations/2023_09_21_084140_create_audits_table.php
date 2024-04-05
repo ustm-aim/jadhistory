@@ -25,7 +25,7 @@ return new class extends Migration
             $table->foreignId('kriteriaKetidakpatuhanId')->constrained('kriteria_ketidakpatuhans', 'id')->onDelete('cascade');
             $table->enum('tahapRisikoAudit', ['PENIPUAN', 'SERAH DOKUMEN', 'BIASA']);
             $table->date('tarikhAudit');
-            $table->string('catatanAudit');
+            $table->string('catatanAudit')->nullable();
             $table->string('jawatanKakitangan');
             $table->timestamps();
         });

@@ -42,7 +42,7 @@ Route::prefix('auth')->group(function () {
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 });
 
-// Route::group(['middleware' => ['auth:sanctum']], function () {
+Route::group(['middleware' => ['auth:sanctum']], function () {
     // Get information about currentauthenticated user
     Route::get('/user', function (Request $request) {
         return $request->user();
@@ -56,6 +56,7 @@ Route::prefix('auth')->group(function () {
 
     // Repot Individu
     Route::prefix('repot-individu')->group(function () {
+        Route::post('/ketidakpatuhan-kakitangan', [RepotIndividuController::class, 'store']);
     });
 
     // Laporan
@@ -163,4 +164,4 @@ Route::prefix('auth')->group(function () {
         Route::delete('/unit/{unitId}', [UnitController::class, 'destroy']);
         Route::get('/unit/display-unit', [UnitController::class, 'getUnit']); // Display wilayah data to the front end
     });
-// });
+});
