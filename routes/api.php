@@ -57,6 +57,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     // Repot Individu
     Route::prefix('repot-individu')->group(function () {
         Route::post('/ketidakpatuhan-kakitangan', [RepotIndividuController::class, 'store']);
+        Route::put('/ketidakpatuhan-kakitangan/{auditId}', [RepotIndividuController::class, 'update']);
+        Route::delete('/ketidakpatuhan-kakitangan/{auditId}', [RepotIndividuController::class, 'destroy']);
     });
 
     // Laporan
