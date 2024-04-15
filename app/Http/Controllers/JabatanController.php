@@ -42,15 +42,21 @@ class JabatanController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validateData = $request->validate([
             'bahagianId' => ['required'],
             'namaJabatan' => ['required', 'string', 'max:255'],
         ]);
 
-        $jabatan = Jabatan::create([
-            'bahagianId' => $request->bahagianId,
-            'namaJabatan' => $request->namaJabatan,
-        ]);
+        $existingJabatan = Jabatan::where('namaJabatan', strtoupper($request->namaJabatan))->first();
+
+        if($existingJabatan) {
+            return response()->json(['error' => 'Tidak dapat merekodkan jabatan ini. ' . strtoupper($request->namaJabatan) . ' telah wujud.'], 400);
+        } else {
+            $jabatan = Jabatan::create([
+                'bahagianId' => $request->bahagianId,
+                'namaJabatan' => strtoupper($request->namaJabatan),
+            ]);
+        }
 
         return response()->json(['success' => 'Jabatan Berjaya Ditambah', 'data' => $jabatan], 200);
     }

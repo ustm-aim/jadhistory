@@ -15,7 +15,7 @@ class BahagianController extends Controller
             // Get bahagianInput based on searchBahagianInput
             $bahagians = Bahagian::where('namaBahagian', 'LIKE', '%' . $searchBahagianInput . '%')
                 ->paginate(10);
-                
+
             return response()->json(['data' => $bahagians]);
         }
         else {
@@ -38,13 +38,21 @@ class BahagianController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validateData = $request->validate([
             'namaBahagian' => ['required', 'string', 'max:255'],
         ]);
 
-        $bahagian = Bahagian::create([
-            'namaBahagian' => $request->namaBahagian,
-        ]);
+        $existingBahagian = Bahagian::where('namaBahagian', strtoupper($request->namaBahagian))->first();
+
+        if($existingBahagian) {
+            return response()->json(['error' => 'Tidak dapat merekodkan bahagian ini. ' . strtoupper($request->namaBahagian) . ' telah wujud.'], 400);
+        } else {
+            $bahagian = strtoupper($validateData['namaBahagian']);
+
+            $bahagian = Bahagian::create([
+                'namaBahagian' => $request->namaBahagian,
+            ]);
+        }
 
         return response()->json(['success' => 'Bahagian Berjaya Ditambah', 'data' => $bahagian], 200);
     }
@@ -67,7 +75,7 @@ class BahagianController extends Controller
                 return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
             }
             else {
-                // Check existing wilayah  
+                // Check existing wilayah
                 $bahagianExisted = Bahagian::where('namaBahagian', $request->namaBahagian)->first();
 
                 if($bahagianExisted) {
@@ -81,12 +89,12 @@ class BahagianController extends Controller
                     $bahagian->fill($request->only(['namaBahagian']));
                     $bahagian->save();
 
-                    return response()->json(['success' => 'Bahagian berjaya dikemas kini.', 'data' => $bahagian], 200);   
+                    return response()->json(['success' => 'Bahagian berjaya dikemas kini.', 'data' => $bahagian], 200);
                 }
             }
         }
         else {
-            return response()->json(['error' => 'Bahagian tidak ditemui.'], 400);   
+            return response()->json(['error' => 'Bahagian tidak ditemui.'], 400);
         }
     }
 

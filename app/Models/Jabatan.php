@@ -17,6 +17,12 @@ class Jabatan extends Model
         'namaJabatan',
     ];
 
+    public static function applyUppercase(array $data)
+    {
+        $data['namaJabatan'] = strtoupper($data['namaJabatan']);
+        return $data;
+    }
+
     public function bahagian(): BelongsTo
     {
         return $this->belongsTo(Bahagian::class, 'bahagianId', 'id');

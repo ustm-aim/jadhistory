@@ -15,6 +15,12 @@ class Wilayah extends Model
         'namaWilayah',
     ];
 
+    public static function applyUppercase(array $data)
+    {
+        $data['namaWilayah'] = strtoupper($data['namaWilayah']);
+        return $data;
+    }
+
     public function cawangans(): HasMany
     {
         return $this->hasMany(Cawangan::class);

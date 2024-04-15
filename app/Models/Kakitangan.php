@@ -16,6 +16,15 @@ class Kakitangan extends Model
         'idKakitangan',
     ];
 
+    public static function applyUppercase(array $data)
+    {
+        $data['namaKakitangan'] = strtoupper($data['namaKakitangan']);
+        $data['idKakitangan'] = strtoupper($data['idKakitangan']);
+
+    return $data;
+    }
+
+
     public function audits(): HasMany
     {
         return $this->hasMany(Audit::class, 'kakitanganId');

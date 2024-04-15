@@ -17,6 +17,12 @@ class KriteriaKetidakpatuhan extends Model
         'namaKriteriaKetidakpatuhan',
     ];
 
+    public static function applyUppercase(array $data)
+    {
+        $data['namaKriteriaKetidakpatuhan'] = strtoupper($data['namaKriteriaKetidakpatuhan']);
+        return $data;
+    }
+
     public function skopSemakan(): BelongsTo
     {
         return $this->belongsTo(SkopSemakan::class, 'skopSemakanId', 'id');

@@ -45,15 +45,23 @@ class SkopKriteriaController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validateData = $request->validate([
             'skopSemakanId' => ['required'],
             'namaSkopKriteria' => ['required', 'string', 'max:255'],
         ]);
 
-        $skopKriteria = SkopKriteria::create([
-            'skopSemakanId' => $request->skopSemakanId,
-            'namaSkopKriteria' => $request->namaSkopKriteria,
-        ]);
+        $existingSkopKriteria = SkopKriteria::where('namaSkopKriteria', strtoupper($request->namaSkopKriteria))->first();
+
+        if($existingSkopKriteria) {
+            return response()->json(['error' => 'Tidak dapat merekodkan skop kriteria ini. ' . strtoupper($request->namaSkopKriteria) . ' telah wujud.'], 400);
+        } else {
+            $skopKriteria = strtoupper($validateData['namaSkopKriteria']);
+
+            $skopKriteria = SkopKriteria::create([
+                'skopSemakanId' => $request->skopSemakanId,
+                'namaSkopKriteria' => strtoupper($request->namaSkopKriteria),
+            ]);
+        }
 
         return response()->json(['success' => 'Skop Kriteria Berjaya Ditambah', 'data' => $skopKriteria], 200);
     }

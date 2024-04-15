@@ -13,8 +13,8 @@ class KakitanganController extends Controller
 
         if($searchKakitanganInput) {
             // Get kakitangan based on searchKakitanganInput
-            $kakitangans = Kakitangan::where('namaKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')
-                ->orWhere('idKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')
+            $kakitangans = Kakitangan::where('idKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')
+                ->orWhere('namaKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')
                 ->paginate(10);
 
             return response()->json(['data' => $kakitangans]);
@@ -40,17 +40,27 @@ class KakitanganController extends Controller
     public function store(Request $request)
     {
         // Perlu buat unique untuk id. Check existing dah ada ke belum
-        $request->validate([
-            'namaKakitangan' => ['required', 'string', 'max:255'],
+        $validateData = $request->validate([
             'idKakitangan' => ['required', 'string', 'max:255'],
+            'namaKakitangan' => ['required', 'string', 'max:255'],
         ]);
 
-        $kakitangan = Kakitangan::create([
-            'namaKakitangan' => $request->namaKakitangan,
-            'idKakitangan' => $request->idKakitangan,
-        ]);
+        $existingKakitangan = Kakitangan::where('idKakitangan', strtoupper($request->idKakitangan))->first();
 
-        return response()->json(['success' => 'Kakitangan Berjaya Ditambah', 'data' => $kakitangan], 200);
+        if ($existingKakitangan) {
+            return response()->json(['error' => 'Tidak dapat merekodkan bahagian ini. ' . strtoupper($request->idKakitangan) . ' telah wujud.'], 400);
+        } else {
+
+            $idKakitangan = strtoupper($validateData['idKakitangan']);
+            $namaKakitangan = strtoupper($validateData['namaKakitangan']);
+
+            $kakitangan = Kakitangan::create([
+                'idKakitangan' => $idKakitangan,
+                'namaKakitangan' => $namaKakitangan,
+            ]);
+
+            return response()->json(['success' => 'Kakitangan Berjaya Ditambah', 'data' => $kakitangan], 200);
+        }
     }
 
     /**

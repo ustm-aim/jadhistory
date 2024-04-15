@@ -17,11 +17,17 @@ class Unit extends Model
         'namaUnit',
     ];
 
+    public static function applyUppercase(array $data)
+    {
+        $data['namaUnit'] = strtoupper($data['namaUnit']);
+        return $data;
+    }
+
     public function bahagian(): BelongsTo
     {
         return $this->belongsTo(Bahagian::class, 'bahagianId', 'id');
     }
-    
+
     public function jabatan(): BelongsTo
     {
         return $this->belongsTo(Jabatan::class, 'jabatanId', 'id');

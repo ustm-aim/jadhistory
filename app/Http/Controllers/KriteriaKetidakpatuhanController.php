@@ -45,19 +45,27 @@ class KriteriaKetidakpatuhanController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validateData = $request->validate([
             'skopSemakanId' => ['required'],
             'skopKriteriaId' => ['required'],
             'aktivitiSemakanId' => ['required'],
             'namaKriteriaKetidakpatuhan' => ['required', 'string', 'max:255'],
         ]);
 
-        $kriteriaKetidakpatuhan = KriteriaKetidakpatuhan::create([
-            'skopSemakanId' => $request->skopKriteriaId,
-            'skopKriteriaId' => $request->skopKriteriaId,
-            'aktivitiSemakanId' => $request->skopKriteriaId,
-            'namaKriteriaKetidakpatuhan' => $request->namaKriteriaKetidakpatuhan,
-        ]);
+        $existingKriteriaKetidakpatuhan = KriteriaKetidakpatuhan::where('namaKriteriaKetidakpatuhan', strtoupper($request->namaKriteriaKetidakpatuhan))->first();
+
+        if($existingKriteriaKetidakpatuhan) {
+            return response()->json(['error' => 'Tidak dapat merekodkan kriteria ketidakpatuhan ini. ' . strtoupper($request->namaKriteriaKetidakpatuhan) . ' telah wujud.'], 400);
+        } else {
+            $kriteriaKetidakpatuhan = strtoupper($validateData['namaKriteriaKetidakpatuhan']);
+
+            $kriteriaKetidakpatuhan = KriteriaKetidakpatuhan::create([
+                'skopSemakanId' => $request->skopSemakanId,
+                'skopKriteriaId' => $request->skopKriteriaId,
+                'aktivitiSemakanId' => $request->aktivitiSemakanId,
+                'namaKriteriaKetidakpatuhan' => strtoupper($request->namaKriteriaKetidakpatuhan),
+            ]);
+        }
 
         return response()->json(['success' => 'Kriteria Ketidakpatuhan Berjaya Ditambah', 'data' => $kriteriaKetidakpatuhan], 200);
     }

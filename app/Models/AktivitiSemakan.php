@@ -17,6 +17,12 @@ class AktivitiSemakan extends Model
         'namaAktivitiSemakan',
     ];
 
+    public static function applyUppercase(array $data)
+    {
+        $data['namaAktivitiSemakan'] = strtoupper($data['namaAktivitiSemakan']);
+        return $data;
+    }
+
     public function skopSemakan(): BelongsTo
     {
         return $this->belongsTo(SkopSemakan::class, 'skopSemakanId', 'id');

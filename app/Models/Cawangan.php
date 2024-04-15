@@ -17,6 +17,12 @@ class Cawangan extends Model
         'namaCawangan',
     ];
 
+    public static function applyUppercase(array $data)
+    {
+        $data['namaCawangan'] = strtoupper($data['namaCawangan']);
+        return $data;
+    }
+
     public function wilayah(): BelongsTo
     {
         return $this->belongsTo(Wilayah::class, 'wilayahId', 'id');

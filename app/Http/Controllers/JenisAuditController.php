@@ -15,7 +15,7 @@ class JenisAuditController extends Controller
             // Get jenisAuditInput based on searchJenisAuditInput
             $jenisAudits = JenisAudit::where('namaJenisAudit', 'LIKE', '%' . $searchJenisAuditInput . '%')
                 ->paginate(10);
-                
+
             return response()->json(['data' => $jenisAudits]);
         }
         else {
@@ -38,13 +38,21 @@ class JenisAuditController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validateData = $request->validate([
             'namaJenisAudit' => ['required', 'string', 'max:255'],
         ]);
 
-        $jenisAudit = JenisAudit::create([
-            'namaJenisAudit' => $request->namaJenisAudit,
-        ]);
+        $existingJenisAudit = JenisAudit::where('namaJenisAudit', strtoupper($request->namaJenisAudit))->first();
+
+        if($existingJenisAudit) {
+            return response()->json(['error' => 'Tidak dapat merekodkan jenis audit ini. ' . strtoupper($request->namaJenisAudit) . ' telah wujud.'], 400);
+        } else {
+            $jenisAudit = strtoupper($validateData['namaJenisAudit']);
+
+            $jenisAudit = JenisAudit::create([
+                'namaJenisAudit' => $jenisAudit,
+            ]);
+        }
 
         return response()->json(['success' => 'Jenis Audit Berjaya Ditambah', 'data' => $jenisAudit], 200);
     }
@@ -81,12 +89,12 @@ class JenisAuditController extends Controller
                     $jenisAudit->fill($request->only(['namaJenisAudit']));
                     $jenisAudit->save();
 
-                    return response()->json(['success' => 'Jenis audit berjaya dikemas kini.', 'data' => $jenisAudit], 200);   
+                    return response()->json(['success' => 'Jenis audit berjaya dikemas kini.', 'data' => $jenisAudit], 200);
                 }
             }
         }
         else {
-            return response()->json(['error' => 'Jenis Audit tidak ditemui.'], 400);   
+            return response()->json(['error' => 'Jenis Audit tidak ditemui.'], 400);
         }
     }
 

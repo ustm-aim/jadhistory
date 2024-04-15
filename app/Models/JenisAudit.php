@@ -15,6 +15,12 @@ class JenisAudit extends Model
         'namaJenisAudit',
     ];
 
+    public static function applyUppercase(array $data)
+    {
+        $data['namaJenisAudit'] = strtoupper($data['namaJenisAudit']);
+        return $data;
+    }
+
     public function audits(): HasMany
     {
         return $this->hasMany(Audit::class);

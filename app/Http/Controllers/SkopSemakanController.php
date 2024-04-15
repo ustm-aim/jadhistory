@@ -38,13 +38,21 @@ class SkopSemakanController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validateData = $request->validate([
             'namaSkopSemakan' => ['required', 'string', 'max:255'],
         ]);
 
-        $skopSemakan = SkopSemakan::create([
-            'namaSkopSemakan' => $request->namaSkopSemakan,
-        ]);
+        $existingSkopSemakan = SkopSemakan::where('namaSkopSemakan', strtoupper($request->namaSkopSemakan))->first();
+
+        if($existingSkopSemakan) {
+            return response()->json(['error' => 'Tidak dapat merekodkan skop semakan ini. ' . strtoupper($request->namaSkopSemakan) . ' telah wujud.'], 400);
+        } else {
+            $skopSemakan = strtoupper($validateData['namaSkopSemakan']);
+
+            $skopSemakan = SkopSemakan::create([
+                'namaSkopSemakan' => $skopSemakan,
+            ]);
+        }
 
         return response()->json(['success' => 'Skop Semakan Berjaya Ditambah', 'data' => $skopSemakan], 200);
     }

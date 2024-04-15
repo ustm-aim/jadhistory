@@ -15,6 +15,12 @@ class Bahagian extends Model
         'namaBahagian',
     ];
 
+    public static function applyUppercase(array $data)
+    {
+        $data['namaBahagian'] = strtoupper($data['namaBahagian']);
+        return $data;
+    }
+
     public function jabatans(): HasMany
     {
         return $this->hasMany(Jabatan::class);

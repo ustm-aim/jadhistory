@@ -15,7 +15,7 @@ class WilayahController extends Controller
             // Get wilayahInput based on searchWilayahInput
             $wilayahs = Wilayah::where('namaWilayah', 'LIKE', '%' . $searchWilayahInput . '%')
                 ->paginate(10);
-                
+
             return response()->json(['data' => $wilayahs]);
         }
         else {
@@ -38,13 +38,21 @@ class WilayahController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validateData = $request->validate([
             'namaWilayah' => ['required', 'string', 'max:255'],
         ]);
 
-        $wilayah = Wilayah::create([
-            'namaWilayah' => $request->namaWilayah,
-        ]);
+        $existingWilayah = Wilayah::where('namaWilayah', strtoupper($request->namaWilayah))->first();
+
+        if($existingWilayah) {
+            return response()->json(['error' => 'Tidak dapat merekodkan Wilayah ini. ' . strtoupper($request->namaWilayah) . ' telah wujud.'], 400);
+        } else {
+            $wilayah = strtoupper($validateData['namaWilayah']);
+
+            $wilayah = Wilayah::create([
+                'namaWilayah' => $wilayah,
+            ]);
+        }
 
         return response()->json(['success' => 'Wilayah Berjaya Ditambah', 'data' => $wilayah], 200);
     }
@@ -67,7 +75,7 @@ class WilayahController extends Controller
                 return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
             }
             else {
-                // Check existing wilayah  
+                // Check existing wilayah
                 $wilayahExisted = Wilayah::where('namawilayah', $request->namaWilayah)->first();
 
                 if($wilayahExisted) {
@@ -81,12 +89,12 @@ class WilayahController extends Controller
                     $wilayah->fill($request->only(['namaWilayah']));
                     $wilayah->save();
 
-                    return response()->json(['success' => 'Wilayah berjaya dikemas kini.', 'data' => $wilayah], 200);   
+                    return response()->json(['success' => 'Wilayah berjaya dikemas kini.', 'data' => $wilayah], 200);
                 }
             }
         }
         else {
-            return response()->json(['error' => 'Wilayah tidak ditemui.'], 400);   
+            return response()->json(['error' => 'Wilayah tidak ditemui.'], 400);
         }
     }
 

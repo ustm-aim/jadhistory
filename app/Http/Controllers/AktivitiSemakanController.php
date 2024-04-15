@@ -37,17 +37,25 @@ class AktivitiSemakanController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validateData = $request->validate([
             'skopSemakanId' => ['required'],
             'skopKriteriaId' => ['required'],
             'namaAktivitiSemakan' => ['required', 'string', 'max:255'],
         ]);
 
-        $aktivitiSemakan = AktivitiSemakan::create([
-            'skopSemakanId' => $request->skopSemakanId,
-            'skopKriteriaId' => $request->skopKriteriaId,
-            'namaAktivitiSemakan' => $request->namaAktivitiSemakan,
-        ]);
+        $existingAktivitiSemakan = AktivitiSemakan::where('namaAktivitiSemakan', strtoupper($request->namaAktivitiSemakan))->first();
+
+        if($existingAktivitiSemakan) {
+            return response()->json(['error' => 'Tidak dapat merekodkan aktiviti semakan ini. ' . strtoupper($request->namaAktivitiSemakan) . ' telah wujud.'], 400);
+        } else {
+            $aktivitiSemakan = strtoupper($validateData['namaAktivitiSemakan']);
+
+            $aktivitiSemakan = AktivitiSemakan::create([
+                'skopSemakanId' => $request->skopSemakanId,
+                'skopKriteriaId' => $request->skopKriteriaId,
+                'namaAktivitiSemakan' => strtoupper($request->namaAktivitiSemakan),
+            ]);
+        }
 
         return response()->json(['success' => 'Aktiviti Semakan Berjaya Ditambah', 'data' => $aktivitiSemakan], 200);
     }

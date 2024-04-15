@@ -42,15 +42,21 @@ class CawanganController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validateData = $request->validate([
             'wilayahId' => ['required'],
             'namaCawangan' => ['required', 'string', 'max:255'],
         ]);
 
-        $cawangan = Cawangan::create([
-            'wilayahId' => $request->wilayahId,
-            'namaCawangan' => $request->namaCawangan,
-        ]);
+        $existingCawangan = Cawangan::where('namaCawangan', strtoupper($request->namaCawangan))->first();
+
+        if($existingCawangan) {
+            return response()->json(['error' => 'Tidak dapat merekodkan cawangan ini. ' . strtoupper($request->namaCawangan) . ' telah wujud.'], 400);
+        } else {
+            $cawangan = Cawangan::create([
+                'wilayahId' => $request->wilayahId,
+                'namaCawangan' => strtoupper($request->namaCawangan),
+            ]);
+        }
 
         return response()->json(['success' => 'Cawangan Berjaya Ditambah', 'data' => $cawangan], 200);
     }
@@ -89,12 +95,12 @@ class CawanganController extends Controller
                     $cawangan->fill($request->only(['wilayahId', 'namaCawangan']));
                     $cawangan->save();
 
-                    return response()->json(['success' => 'Cawangan berjaya dikemas kini.', 'data' => $cawangan], 200);   
+                    return response()->json(['success' => 'Cawangan berjaya dikemas kini.', 'data' => $cawangan], 200);
                 }
             }
         }
         else {
-            return response()->json(['error' => 'Cawangan tidak ditemui.'], 400);   
+            return response()->json(['error' => 'Cawangan tidak ditemui.'], 400);
         }
     }
 

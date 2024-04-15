@@ -15,6 +15,12 @@ class SkopSemakan extends Model
         'namaSkopSemakan',
     ];
 
+    public static function applyUppercase(array $data)
+    {
+        $data['namaSkopSemakan'] = strtoupper($data['namaSkopSemakan']);
+        return $data;
+    }
+
     public function skopKriterias(): HasMany
     {
         return $this->hasMany(SkopKriteria::class);

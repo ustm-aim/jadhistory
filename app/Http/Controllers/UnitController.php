@@ -44,17 +44,23 @@ class UnitController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validateData = $request->validate([
             'bahagianId' => ['required'],
             'jabatanId' => ['required'],
             'namaUnit' => ['required', 'string', 'max:255'],
         ]);
 
-        $unit = Unit::create([
-            'bahagianId' => $request->bahagianId,
-            'jabatanId' => $request->jabatanId,
-            'namaUnit' => $request->namaUnit,
-        ]);
+        $existingUnit = Unit::where('namaUnit', strtoupper($request->namaUnit))->first();
+
+        if($existingUnit) {
+            return response()->json(['error' => 'Tidak dapat merekodkan unit ini. ' . strtoupper($request->namaUnit) . ' telah wujud.'], 400);
+        } else {
+            $unit = Unit::create([
+                'bahagianId' => $request->bahagianId,
+                'jabatanId' => $request->jabatanId,
+                'namaUnit' => strtoupper($request->namaUnit),
+            ]);
+        }
 
         return response()->json(['success' => 'Unit Berjaya Ditambah', 'data' => $unit], 200);
     }
