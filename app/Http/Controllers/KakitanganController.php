@@ -48,7 +48,7 @@ class KakitanganController extends Controller
         $existingKakitangan = Kakitangan::where('idKakitangan', strtoupper($request->idKakitangan))->first();
 
         if ($existingKakitangan) {
-            return response()->json(['error' => 'Tidak dapat merekodkan bahagian ini. ' . strtoupper($request->idKakitangan) . ' telah wujud.'], 400);
+            return response()->json(['error' => 'Tidak dapat merekodkan kakitangan ini. ' . strtoupper($request->idKakitangan) . ' telah wujud.'], 400);
         } else {
 
             $idKakitangan = strtoupper($validateData['idKakitangan']);
@@ -66,67 +66,7 @@ class KakitanganController extends Controller
     /**
      * Update the specified resource in storage.
      */
-//     public function update(Request $request, string $kakitanganId)
-//     {
-//         // Find the Kakitangan by ID
-//         $kakitangan = Kakitangan::find($kakitanganId);
-
-//         // If Kakitangan not found, return error response
-//         if (!$kakitangan) {
-//             return response()->json(['error' => 'Kakitangan tidak ditemui.'], 404);
-//         }
-
-//         // Validate the incoming request data
-//         $request->validate([
-//             'namaKakitangan' => ['sometimes', 'required', 'string', 'max:255'],
-//             'idKakitangan' => ['sometimes', 'required', 'string', 'max:255'],
-//         ]);
-
-//         // Extract the request data
-//         $requestData = $request->only(['namaKakitangan', 'idKakitangan']);
-
-//         // Check if any changes have been made
-//         if (empty(array_diff_assoc($requestData, $kakitangan->toArray()))) {
-//             return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
-//         }
-
-//         // Check if Kakitangan with the same namaKakitangan or idKakitangan already exists
-//         if (isset($requestData['namaKakitangan'])) {
-//             $kakitanganExisted = Kakitangan::where('namaKakitangan', $request->namaKakitangan)
-//                 ->where('id', '!=', $kakitangan->id) // Exclude the current Kakitangan
-//                 ->first();
-
-//         if ($kakitanganExisted) {
-//             return response()->json(['error' => 'Tidak dapat merekodkan kakitangan ini. Nama kakitangan telah wujud.'], 400);
-//             }
-//         }
-
-//         if (isset($requestData['idKakitangan'])) {
-//             $kakitanganExisted = Kakitangan::where('idKakitangan', $request->idKakitangan)
-//                 ->where('id', '!=', $kakitangan->id) // Exclude the current Kakitangan
-//                 ->first();
-
-//             if ($kakitanganExisted) {
-//                 return response()->json(['error' => 'Tidak dapat merekodkan kakitangan ini. ID kakitangan telah wujud.'], 400);
-//             }
-//         }
-
-//         // Update only the fields that are provided in the request
-//         if (isset($requestData['namaKakitangan'])) {
-//             $kakitangan->namaKakitangan = $requestData['namaKakitangan'];
-//         }
-
-//         if (isset($requestData['idKakitangan'])) {
-//             $kakitangan->idKakitangan = $requestData['idKakitangan'];
-//         }
-
-//         // Save the changes
-//         $kakitangan->save();
-
-//         return response()->json(['success' => 'Kakitangan berjaya dikemas kini.', 'data' => $kakitangan], 200);
-// }
-
-public function update(Request $request, string $kakitanganId)
+    public function update(Request $request, string $kakitanganId)
     {
         $kakitangan = Kakitangan::find($kakitanganId);
 
