@@ -96,7 +96,7 @@ class KakitanganController extends Controller
                     return response()->json(['error' => 'Tidak dapat merekodkan kakitangan ini. Kakitangan ' . strtoupper($request->idKakitangan) . ' telah wujud.'], 400);
                 }
 
-                $kakitangan->fill($request->only(['namaKakitangan', 'idKakitangan']));
+                $kakitangan->fill($request->only(['namaKakitangan' => strtoupper($request->namaKakitangan), 'idKakitangan' => strtoupper($request->idKakitangan),]));
                 $kakitangan->save();
 
                 return response()->json(['success' => 'Kakitangan berjaya dikemas kini.', 'data' => $kakitangan], 200);
