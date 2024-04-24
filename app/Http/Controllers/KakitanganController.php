@@ -71,8 +71,16 @@ class KakitanganController extends Controller
         $kakitangan = Kakitangan::find($kakitanganId);
 
         if($kakitangan) {
-            // Check changes in request
-            $requestData = $request->only(['namaKakitangan','idKakitangan']);
+            $request->validate([
+                'namaKakitangan' => ['sometimes','required', 'string', 'max:255'],
+                'idKakitangan' => ['sometimes','required', 'string', 'max:255'],
+            ]);
+
+            $requestData = [
+                'namaKakitangan' => strtoupper($request->namaKakitangan),
+                'idKakitangan' => strtoupper($request->idKakitangan),
+            ];
+
             $currentData = [
                 'namaKakitangan' => $kakitangan->namaKakitangan,
                 'idKakitangan' => $kakitangan->idKakitangan,
@@ -81,30 +89,24 @@ class KakitanganController extends Controller
             if (empty(array_diff_assoc($requestData, $currentData))) {
                 return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
             }
-            else {
-                $request->validate([
-                    'namaKakitangan' => ['sometimes','required', 'string', 'max:255'],
-                    'idKakitangan' => ['sometimes','required', 'string', 'max:255'],
-                ]);
 
-                // Check if the updated data matches any other row
-                $existingKakitangan = Kakitangan::where('id', '!=', $kakitanganId)
-                ->where('idKakitangan', $request->idKakitangan)
-                ->first();
+            // Check if the updated data matches any other row
+            $existingKakitangan = Kakitangan::where('id', '!=', $kakitanganId)
+            ->where('idKakitangan', $request->idKakitangan)
+            ->first();
 
-                if($existingKakitangan) {
-                    return response()->json(['error' => 'Tidak dapat merekodkan kakitangan ini. Kakitangan ' . strtoupper($request->idKakitangan) . ' telah wujud.'], 400);
-                }
-
-                $kakitangan->fill($request->only(['namaKakitangan' => strtoupper($request->namaKakitangan), 'idKakitangan' => strtoupper($request->idKakitangan),]));
-                $kakitangan->save();
-
-                return response()->json(['success' => 'Kakitangan berjaya dikemas kini.', 'data' => $kakitangan], 200);
+            if ($existingKakitangan) {
+                return response()->json(['error' => 'Tidak dapat merekodkan kakitangan ini. Kakitangan ' . strtoupper($request->idKakitangan) . ' telah wujud.'], 400);
             }
-        }
-        else {
-            return response()->json(['error' => 'Kakitangan tidak ditemui.'], 400);
-        }
+
+            // Apply changes and save
+            $kakitangan->fill($requestData);
+            $kakitangan->save();
+
+            return response()->json(['success' => 'Kakitangan berjaya dikemas kini.', 'data' => $kakitangan], 200);
+            } else {
+                return response()->json(['error' => 'Kakitangan tidak ditemui.'], 400);
+            }
     }
 
 
