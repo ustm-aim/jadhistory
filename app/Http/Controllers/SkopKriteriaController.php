@@ -51,7 +51,9 @@ class SkopKriteriaController extends Controller
             'namaSkopKriteria' => ['required', 'string', 'max:255'],
         ]);
 
-        $existingSkopKriteria = SkopKriteria::where('namaSkopKriteria', strtoupper($request->namaSkopKriteria))->first();
+        $existingSkopKriteria = SkopKriteria::where('skopSemakanId', $request->skopSemakanId)
+        ->where('namaSkopKriteria', strtoupper($request->namaSkopKriteria))
+        ->exists();
 
         if($existingSkopKriteria) {
             return response()->json(['error' => 'Tidak dapat merekodkan skop kriteria ini. ' . strtoupper($request->namaSkopKriteria) . ' telah wujud.'], 400);
@@ -92,8 +94,9 @@ class SkopKriteriaController extends Controller
                 ]);
 
                 // Check if the updated data matches any other row
-                $existingSkopKriteria = SkopKriteria::where('id', '!=', $skopKriteriaId)
-                ->where('namaSkopKriteria', $request->namaSkopKriteria)
+                $existingSkopKriteria = SkopKriteria::where('skopSemakanId', $request->skopSemakanId)
+                ->where('namaSkopKriteria', strtoupper($request->namaSkopKriteria))
+                ->where('id', '!=', $skopKriteria->id)
                 ->first();
 
                 if($existingSkopKriteria) {
