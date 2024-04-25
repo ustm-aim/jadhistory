@@ -42,7 +42,7 @@ Route::prefix('auth')->group(function () {
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 });
 
-Route::group(['middleware' => ['auth:sanctum']], function () {
+// Route::group(['middleware' => ['auth:sanctum']], function () {
     // Get information about currentauthenticated user
     Route::get('/user', function (Request $request) {
         return $request->user();
@@ -95,6 +95,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::post('/jenis-audit', [JenisAuditController::class, 'store']);
         Route::put('/jenis-audit/{jenisAuditId}', [JenisAuditController::class, 'update']);
         Route::delete('/jenis-audit/{jenisAuditId}', [JenisAuditController::class, 'destroy']);
+        Route::get('/jenis-audit/display-jenis-audit', [JenisAuditController::class, 'getJenisAudit']);
 
         // Skop Semakan
         Route::post('/carian-skop-semakan', [SkopSemakanController::class, 'search']);
@@ -102,6 +103,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::post('/skop-semakan', [SkopSemakanController::class, 'store']);
         Route::put('/skop-semakan/{skopSemakanId}', [SkopSemakanController::class, 'update']);
         Route::delete('/skop-semakan/{skopSemakanId}', [SkopSemakanController::class, 'destroy']);
+        Route::get('/skop-semakan/display-skop-semakan', [SkopSemakanController::class, 'getSkopSemakan']);
 
         // Skop Kriteria
         Route::post('/carian-skop-kriteria', [SkopKriteriaController::class, 'search']);
@@ -166,4 +168,4 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::delete('/unit/{unitId}', [UnitController::class, 'destroy']);
         Route::get('/unit/display-unit', [UnitController::class, 'getUnit']); // Display wilayah data to the front end
     });
-});
+// });

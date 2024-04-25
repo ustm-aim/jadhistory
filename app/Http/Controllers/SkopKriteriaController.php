@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\SkopKriteria;
+use App\Models\SkopSemakan;
 
 class SkopKriteriaController extends Controller
 {
@@ -85,23 +86,24 @@ class SkopKriteriaController extends Controller
                 return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
             }
             else {
-                // Check existing skop kriteria
-                $skopKriteriaExisted = SkopKriteria::where('namaSkopKriteria', $request->namaSkopKriteria)->first();
+                $request->validate([
+                    'skopSemakanId' => ['sometimes','required', 'exists:skop_semakans,id'],
+                    'namaSkopKriteria' => ['sometimes','required', 'string', 'max:255'],
+                ]);
 
-                if($skopKriteriaExisted) {
+                // Check if the updated data matches any other row
+                $existingSkopKriteria = SkopKriteria::where('id', '!=', $skopKriteriaId)
+                ->where('namaSkopKriteria', $request->namaSkopKriteria)
+                ->first();
+
+                if($existingSkopKriteria) {
                     return response()->json(['error' => 'Tidak dapat merekodkan skop kriteria ini. Skop kriteria ' . strtoupper($request->namaSkopKriteria) . ' telah wujud.'], 400);
                 }
-                else {
-                    $request->validate([
-                        'skopSemakanId' => ['required'],
-                        'namaSkopKriteria' => ['required', 'string', 'max:255'],
-                    ]);
 
-                    $skopKriteria->fill($request->only(['skopSemakanId', 'namaSkopKriteria']));
-                    $skopKriteria->save();
+                $skopKriteria->fill($request->only(['skopSemakanId', 'namaSkopKriteria']));
+                $skopKriteria->save();
 
-                    return response()->json(['success' => 'Skop Kriteria berjaya dikemas kini.', 'data' => $skopKriteria], 200);
-                }
+                return response()->json(['success' => 'Skop Kriteria berjaya dikemas kini.', 'data' => $skopKriteria], 200);
             }
         }
         else {
