@@ -39,16 +39,13 @@ class AktivitiSemakanController extends Controller
     public function store(Request $request)
     {
         $validateData = $request->validate([
-            'skopSemakanId' => ['required'],
             'skopKriteriaId' => ['required'],
             'namaAktivitiSemakan' => ['required', 'string', 'max:255'],
         ]);
 
-        $existingAktivitiSemakan = AktivitiSemakan::with('skopKriteria')
-            ->where('skopKriteria.skopSemakanId', $request->skopSemakanId)
-            ->where('skopKriteria.id', $request->skopKriteriaId)
-            ->where('namaAktivitiSemakan', strtoupper($request->namaAktivitiSemakan))
-            ->first();
+        $existingAktivitiSemakan = AktivitiSemakan::where('skopKriteriaId', $request->skopKriteriaId)
+        ->where('namaAktivitiSemakan', strtoupper($request->namaAktivitiSemakan))
+        ->exists();
 
         if($existingAktivitiSemakan) {
             return response()->json(['error' => 'Tidak dapat merekodkan aktiviti semakan ini. ' . strtoupper($request->namaAktivitiSemakan) . ' telah wujud.'], 400);
@@ -59,8 +56,50 @@ class AktivitiSemakanController extends Controller
                 'skopKriteriaId' => $request->skopKriteriaId,
                 'namaAktivitiSemakan' => strtoupper($request->namaAktivitiSemakan),
             ]);
+        }
 
-            return response()->json(['success' => 'Aktiviti Semakan Berjaya Ditambah', 'data' => $aktivitiSemakan], 200);
+        return response()->json(['success' => 'Aktiviti Semakan Berjaya Ditambah', 'data' => $aktivitiSemakan], 200);
+    }
+
+    public function update(Request $request, string $aktivitiSemakanId)
+    {
+        $aktivitiSemakan = SkopKriteria::find($aktivitiSemakanId);
+
+        if($aktivitiSemakan) {
+            // Check changes in request
+            $requestData = $request->only(['skopKriteriaId','namaAktivitiSemakan']);
+            $currentData = [
+                'skopKriteriaId' => $aktivitiSemakan->skopKriteriaId,
+                'namaAktivitiSemakan' => $aktivitiSemakan->namaAktivitiSemakan,
+            ];
+
+            if (empty(array_diff_assoc($requestData, $currentData))) {
+                return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
+            }
+            else {
+                $request->validate([
+                    'skopSemakanId' => ['sometimes','required', 'exists:skop_semakans,id'],
+                    'namaAktivitiSemakan' => ['sometimes','required', 'string', 'max:255'],
+                ]);
+
+                // Check if the updated data matches any other row
+                $existingAktivitiSemakan = AktivitiSemakan::where('skopKriteriaId', $request->skopKriteriaId)
+                ->where('namaAktivitiSemakan', strtoupper($request->namaAktivitiSemakan))
+                ->where('id', '!=', $aktivitiSemakan->id)
+                ->first();
+
+                if($existingAktivitiSemakan) {
+                    return response()->json(['error' => 'Tidak dapat merekodkan aktiviti semakan ini. Aktiviti Semakan ' . strtoupper($request->namaAktivitiSemakan) . ' telah wujud.'], 400);
+                }
+
+                $aktivitiSemakan->fill($request->only(['skopKriteriaId', 'namaAktivitiSemakan']));
+                $aktivitiSemakan->save();
+
+                return response()->json(['success' => 'Aktiviti Semakan berjaya dikemas kini.', 'data' => $aktivitiSemakan], 200);
+            }
+        }
+        else {
+            return response()->json(['error' => 'Aktiviti Semakan tidak ditemui.'], 400);
         }
     }
 
