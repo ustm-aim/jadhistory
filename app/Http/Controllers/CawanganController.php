@@ -81,22 +81,24 @@ class CawanganController extends Controller
             }
             else {
                 // Check existing cawangan
-                $cawanganExisted = Cawangan::where('namaCawangan', $request->namaCawangan)->first();
+                $request->validate([
+                    'wilayahId' => ['sometimes','required','exists:wilayahs,id'],
+                    'namaCawangan' => ['sometimes','required', 'string', 'max:255'],
+                ]);
 
-                if($cawanganExisted) {
+                // Check if the updated data matches any other row
+                $existingCawangan = Cawangan::where('id', '!=', $cawanganId)
+                ->where('namaCawangan', $request->namaCawangan)
+                ->first();
+
+                if($existingCawangan) {
                     return response()->json(['error' => 'Tidak dapat merekodkan cawangan ini. Cawangan ' . strtoupper($request->namaCawangan) . ' telah wujud.'], 400);
                 }
-                else {
-                    $request->validate([
-                        'wilayahId' => ['required'],
-                        'namaCawangan' => ['required', 'string', 'max:255'],
-                    ]);
 
-                    $cawangan->fill($request->only(['wilayahId', 'namaCawangan']));
-                    $cawangan->save();
+                $cawangan->fill($request->only(['wilayahId', 'namaCawangan']));
+                $cawangan->save();
 
-                    return response()->json(['success' => 'Cawangan berjaya dikemas kini.', 'data' => $cawangan], 200);
-                }
+                return response()->json(['success' => 'Cawangan berjaya dikemas kini.', 'data' => $cawangan], 200);
             }
         }
         else {
