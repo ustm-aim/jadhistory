@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 use App\Models\AktivitiSemakan;
+use App\Models\SkopKriteria;
 use Illuminate\Http\Request;
 
 class AktivitiSemakanController extends Controller
@@ -43,7 +44,11 @@ class AktivitiSemakanController extends Controller
             'namaAktivitiSemakan' => ['required', 'string', 'max:255'],
         ]);
 
-        $existingAktivitiSemakan = AktivitiSemakan::where('namaAktivitiSemakan', strtoupper($request->namaAktivitiSemakan))->first();
+        $existingAktivitiSemakan = AktivitiSemakan::with('skopKriteria')
+            ->where('skopKriteria.skopSemakanId', $request->skopSemakanId)
+            ->where('skopKriteria.id', $request->skopKriteriaId)
+            ->where('namaAktivitiSemakan', strtoupper($request->namaAktivitiSemakan))
+            ->first();
 
         if($existingAktivitiSemakan) {
             return response()->json(['error' => 'Tidak dapat merekodkan aktiviti semakan ini. ' . strtoupper($request->namaAktivitiSemakan) . ' telah wujud.'], 400);
@@ -51,13 +56,12 @@ class AktivitiSemakanController extends Controller
             $aktivitiSemakan = strtoupper($validateData['namaAktivitiSemakan']);
 
             $aktivitiSemakan = AktivitiSemakan::create([
-                'skopSemakanId' => $request->skopSemakanId,
                 'skopKriteriaId' => $request->skopKriteriaId,
                 'namaAktivitiSemakan' => strtoupper($request->namaAktivitiSemakan),
             ]);
-        }
 
-        return response()->json(['success' => 'Aktiviti Semakan Berjaya Ditambah', 'data' => $aktivitiSemakan], 200);
+            return response()->json(['success' => 'Aktiviti Semakan Berjaya Ditambah', 'data' => $aktivitiSemakan], 200);
+        }
     }
 
     /**
