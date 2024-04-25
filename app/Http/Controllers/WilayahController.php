@@ -66,7 +66,14 @@ class WilayahController extends Controller
 
         if($wilayah) {
             // Check changes in request
-            $requestData = $request->only(['namaWilayah']);
+            $request->validate([
+                'namaWilayah' => ['required', 'string', 'max:255'],
+            ]);
+
+            $requestData = [
+                'namaWilayah' => strtoupper($request->namaWilayah),
+            ];
+
             $currentData = [
                 'namaWilayah' => $wilayah->namaWilayah,
             ];
@@ -74,28 +81,46 @@ class WilayahController extends Controller
             if (empty(array_diff_assoc($requestData, $currentData))) {
                 return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
             }
-            else {
-                // Check existing wilayah
-                $wilayahExisted = Wilayah::where('namawilayah', $request->namaWilayah)->first();
 
-                if($wilayahExisted) {
-                    return response()->json(['error' => 'Tidak dapat merekodkan wilayah ini. Wilayah ' . strtoupper($request->namaWilayah) . ' telah wujud.'], 400);
-                }
-                else {
-                    $request->validate([
-                        'namaWilayah' => ['required', 'string', 'max:255'],
-                    ]);
+            // Check if the updated data matches any other row
+            $existingWilayah = Wilayah::where('id', '!=', $wilayahId)
+            ->where('namaWilayah', $request->namaWilayah)
+            ->first();
 
-                    $wilayah->fill($request->only(['namaWilayah']));
-                    $wilayah->save();
-
-                    return response()->json(['success' => 'Wilayah berjaya dikemas kini.', 'data' => $wilayah], 200);
-                }
+            if ($existingWilayah) {
+                return response()->json(['error' => 'Tidak dapat merekodkan wilayah ini. Wilayah ' . strtoupper($request->namaWilayah) . ' telah wujud.'], 400);
             }
-        }
-        else {
-            return response()->json(['error' => 'Wilayah tidak ditemui.'], 400);
-        }
+
+            // Apply changes and save
+            $wilayah->fill($requestData);
+            $wilayah->save();
+
+            return response()->json(['success' => 'Wilayah berjaya dikemas kini.', 'data' => $wilayah], 200);
+            } else {
+                return response()->json(['error' => 'Wilayah tidak ditemui.'], 400);
+            }
+        //     else {
+        //         // Check existing wilayah
+        //         $wilayahExisted = Wilayah::where('namawilayah', $request->namaWilayah)->first();
+
+        //         if($wilayahExisted) {
+        //             return response()->json(['error' => 'Tidak dapat merekodkan wilayah ini. Wilayah ' . strtoupper($request->namaWilayah) . ' telah wujud.'], 400);
+        //         }
+        //         else {
+        //             $request->validate([
+        //                 'namaWilayah' => ['required', 'string', 'max:255'],
+        //             ]);
+
+        //             $wilayah->fill($request->only(['namaWilayah']));
+        //             $wilayah->save();
+
+        //             return response()->json(['success' => 'Wilayah berjaya dikemas kini.', 'data' => $wilayah], 200);
+        //         }
+        //     }
+        // }
+        // else {
+        //     return response()->json(['error' => 'Wilayah tidak ditemui.'], 400);
+        // }
     }
 
     /**
