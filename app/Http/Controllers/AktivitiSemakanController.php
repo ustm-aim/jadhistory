@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 use App\Models\AktivitiSemakan;
-use App\Models\SkopKriteria;
 use Illuminate\Http\Request;
 
 class AktivitiSemakanController extends Controller
@@ -63,7 +62,7 @@ class AktivitiSemakanController extends Controller
 
     public function update(Request $request, string $aktivitiSemakanId)
     {
-        $aktivitiSemakan = SkopKriteria::find($aktivitiSemakanId);
+        $aktivitiSemakan = AktivitiSemakan::find($aktivitiSemakanId);
 
         if($aktivitiSemakan) {
             // Check changes in request
