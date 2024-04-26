@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\SkopKriteria;
-use App\Models\SkopSemakan;
 
 class SkopKriteriaController extends Controller
 {
