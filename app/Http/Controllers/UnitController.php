@@ -45,18 +45,20 @@ class UnitController extends Controller
     public function store(Request $request)
     {
         $validateData = $request->validate([
-            'bahagianId' => ['required'],
             'jabatanId' => ['required'],
             'namaUnit' => ['required', 'string', 'max:255'],
         ]);
 
-        $existingUnit = Unit::where('namaUnit', strtoupper($request->namaUnit))->first();
+        $existingUnit = Unit::where('jabatanId', $request->jabatanId)
+        ->where('namaUnit', strtoupper($request->namaUnit))
+        ->exists();
 
         if($existingUnit) {
             return response()->json(['error' => 'Tidak dapat merekodkan unit ini. ' . strtoupper($request->namaUnit) . ' telah wujud.'], 400);
         } else {
+            $unit = strtoupper($validateData['namaUnit']);
+
             $unit = Unit::create([
-                'bahagianId' => $request->bahagianId,
                 'jabatanId' => $request->jabatanId,
                 'namaUnit' => strtoupper($request->namaUnit),
             ]);
@@ -74,9 +76,8 @@ class UnitController extends Controller
 
         if($unit) {
             // Check changes in request
-            $requestData = $request->only(['bahagianId', 'jabatanId', 'namaUnit']);
+            $requestData = $request->only(['jabatanId', 'namaUnit']);
             $currentData = [
-                'bahagianId' => $unit->bahagianId,
                 'jabatanId' => $unit->jabatanId,
                 'namaUnit' => $unit->namaUnit,
             ];
@@ -85,24 +86,25 @@ class UnitController extends Controller
                 return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
             }
             else {
-                // Check existing unit
-                $unitExisted = Unit::where('namaUnit', $request->namaUnit)->first();
+                $request->validate([
+                    'jabatanId' => ['sometimes','required', 'exists:jabatans,id'],
+                    'namaUnit' => ['sometimes','required', 'string', 'max:255'],
+                ]);
 
-                if($unitExisted) {
+                $existingUnit = Unit::where('jabatanId', $request->jabatanId)
+                ->where('namaUnit', strtoupper($request->namaUnit))
+                ->where('id', '!=', $unit->id)
+                ->first();
+
+                // Check existing unit
+                if($existingUnit) {
                     return response()->json(['error' => 'Tidak dapat merekodkan unit ini. Unit ' . strtoupper($request->namaUnit) . ' telah wujud.'], 400);
                 }
-                else {
-                    $request->validate([
-                        'bahagianId' => ['required'],
-                        'jabatanId' => ['required'],
-                        'namaUnit' => ['required', 'string', 'max:255'],
-                    ]);
 
-                    $unit->fill($request->only(['bahagianId', 'jabatanId', 'namaUnit']));
+                    $unit->fill($request->only(['jabatanId', 'namaUnit']));
                     $unit->save();
 
                     return response()->json(['success' => 'Unit berjaya dikemas kini.', 'data' => $unit], 200);
-                }
             }
         }
         else {
