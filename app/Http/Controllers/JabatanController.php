@@ -47,11 +47,17 @@ class JabatanController extends Controller
             'namaJabatan' => ['required', 'string', 'max:255'],
         ]);
 
-        $existingJabatan = Jabatan::where('namaJabatan', strtoupper($request->namaJabatan))->first();
+        $existingJabatan = Jabatan::where('bahagianId', $request->bahagianId)
+        ->where('namaJabatan', strtoupper($request->namaJabatan))
+        ->exists();
+
+        // $existingJabatan = Jabatan::where('namaJabatan', strtoupper($request->namaJabatan))->first();
 
         if($existingJabatan) {
             return response()->json(['error' => 'Tidak dapat merekodkan jabatan ini. ' . strtoupper($request->namaJabatan) . ' telah wujud.'], 400);
         } else {
+            $jabatan = strtoupper($validateData['namaJabatan']);
+
             $jabatan = Jabatan::create([
                 'bahagianId' => $request->bahagianId,
                 'namaJabatan' => strtoupper($request->namaJabatan),
@@ -80,18 +86,21 @@ class JabatanController extends Controller
                 return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
             }
             else {
-                // Check existing jabatan
-                $jabatanExisted = Jabatan::where('namaJabatan', $request->namaJabatan)->first();
+                $request->validate([
+                    'bahagianId' => ['sometimes','required', 'exists:bahagians,id'],
+                    'namaJabatan' => ['sometimes','required', 'string', 'max:255'],
+                ]);
 
-                if($jabatanExisted) {
+                // Check if the updated data matches any other row
+                $existingJabatan = Jabatan::where('bahagianId', $request->bahagianId)
+                ->where('namaJabatan', strtoupper($request->namaJabatan))
+                ->where('id', '!=', $jabatan->id)
+                ->first();
+
+                if($existingJabatan) {
                     return response()->json(['error' => 'Tidak dapat merekodkan jabatan ini. Jabatan ' . strtoupper($request->namaJabatan) . ' telah wujud.'], 400);
                 }
                 else {
-                    $request->validate([
-                        'bahagianId' => ['required'],
-                        'namaJabatan' => ['required', 'string', 'max:255'],
-                    ]);
-
                     $jabatan->fill($request->only(['bahagianId', 'namaJabatan']));
                     $jabatan->save();
 
