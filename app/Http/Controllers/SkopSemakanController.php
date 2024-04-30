@@ -65,6 +65,7 @@ class SkopSemakanController extends Controller
         $skopSemakan = SkopSemakan::find($skopSemakanId);
 
         if($skopSemakan) {
+            // Check changes in request
             $request->validate([
                 'namaSkopSemakan' => ['required', 'string', 'max:255'],
             ]);

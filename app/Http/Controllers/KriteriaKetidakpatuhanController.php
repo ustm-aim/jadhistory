@@ -10,8 +10,8 @@ class KriteriaKetidakpatuhanController extends Controller
     public function search(Request $request) {
         // Get search input request
         $searchKriteriaKetidakpatuhanInput = $request->validate([
-            // 'skopSemakanId' => ['required'],
-            // 'skopKriteriaId' => ['required'],
+            'skopSemakanId' => ['required'],
+            'skopKriteriaId' => ['required'],
             'aktivitiSemakanId'  => ['required', 'string', 'max:255'],
             'namaKriteriaKetidakpatuhan'  => ['required', 'string', 'max:255'],
         ]);
@@ -101,7 +101,7 @@ class KriteriaKetidakpatuhanController extends Controller
                 if($existingKriteriaKetidakpatuhan) {
                     return response()->json(['error' => 'Tidak dapat merekodkan kriteria ketidakpatuhan ini. Kriteria ketidakpatuhan ' . strtoupper($request->namaKriteriaKetidakpatuhan) . ' telah wujud.'], 400);
                 }
-
+                    // Apply changes and save
                     $kriteriaKetidakpatuhan->fill($request->only(['aktivitiSemakanId', 'namaKriteriaKetidakpatuhan']));
                     $kriteriaKetidakpatuhan->save();
 

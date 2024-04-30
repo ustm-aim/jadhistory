@@ -95,6 +95,7 @@ class CawanganController extends Controller
                     return response()->json(['error' => 'Tidak dapat merekodkan cawangan ini. Cawangan ' . strtoupper($request->namaCawangan) . ' telah wujud.'], 400);
                 }
 
+                // Apply changes and save
                 $cawangan->fill($request->only(['wilayahId', 'namaCawangan']));
                 $cawangan->save();
 

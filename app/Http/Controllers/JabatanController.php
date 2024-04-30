@@ -51,8 +51,6 @@ class JabatanController extends Controller
         ->where('namaJabatan', strtoupper($request->namaJabatan))
         ->exists();
 
-        // $existingJabatan = Jabatan::where('namaJabatan', strtoupper($request->namaJabatan))->first();
-
         if($existingJabatan) {
             return response()->json(['error' => 'Tidak dapat merekodkan jabatan ini. ' . strtoupper($request->namaJabatan) . ' telah wujud.'], 400);
         } else {
@@ -101,6 +99,8 @@ class JabatanController extends Controller
                     return response()->json(['error' => 'Tidak dapat merekodkan jabatan ini. Jabatan ' . strtoupper($request->namaJabatan) . ' telah wujud.'], 400);
                 }
                 else {
+
+                    // Apply changes and save
                     $jabatan->fill($request->only(['bahagianId', 'namaJabatan']));
                     $jabatan->save();
 

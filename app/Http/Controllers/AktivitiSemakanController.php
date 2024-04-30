@@ -91,6 +91,7 @@ class AktivitiSemakanController extends Controller
                     return response()->json(['error' => 'Tidak dapat merekodkan aktiviti semakan ini. Aktiviti Semakan ' . strtoupper($request->namaAktivitiSemakan) . ' telah wujud.'], 400);
                 }
 
+                // Apply changes and save
                 $aktivitiSemakan->fill($request->only(['skopKriteriaId', 'namaAktivitiSemakan']));
                 $aktivitiSemakan->save();
 

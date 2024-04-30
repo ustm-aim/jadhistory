@@ -71,6 +71,7 @@ class KakitanganController extends Controller
         $kakitangan = Kakitangan::find($kakitanganId);
 
         if($kakitangan) {
+            // Check changes in request
             $request->validate([
                 'namaKakitangan' => ['sometimes','required', 'string', 'max:255'],
                 'idKakitangan' => ['sometimes','required', 'string', 'max:255'],

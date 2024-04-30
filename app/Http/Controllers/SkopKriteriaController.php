@@ -15,7 +15,7 @@ class SkopKriteriaController extends Controller
         ]);
 
         // Get search input request
-       // $searchSkopKriteriaInput = $request->skopKriteriaInput;
+       $searchSkopKriteriaInput = $request->skopKriteriaInput;
 
         if($searchSkopKriteriaInput) {
             // Get skopKriteriaInput based on searchSkopKriteriaInput
@@ -102,6 +102,7 @@ class SkopKriteriaController extends Controller
                     return response()->json(['error' => 'Tidak dapat merekodkan skop kriteria ini. Skop kriteria ' . strtoupper($request->namaSkopKriteria) . ' telah wujud.'], 400);
                 }
 
+                // Apply changes and save
                 $skopKriteria->fill($request->only(['skopSemakanId', 'namaSkopKriteria']));
                 $skopKriteria->save();
 

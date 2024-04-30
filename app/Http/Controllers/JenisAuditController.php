@@ -65,6 +65,7 @@ class JenisAuditController extends Controller
         $jenisAudit = JenisAudit::find($jenisAuditId);
 
         if($jenisAudit) {
+            // Check changes in request
             $request->validate([
                 'namaJenisAudit' => ['sometimes','required', 'string', 'max:255'],
             ]);

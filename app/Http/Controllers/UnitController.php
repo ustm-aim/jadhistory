@@ -86,11 +86,13 @@ class UnitController extends Controller
                 return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
             }
             else {
+                // Check changes in request
                 $request->validate([
                     'jabatanId' => ['sometimes','required', 'exists:jabatans,id'],
                     'namaUnit' => ['sometimes','required', 'string', 'max:255'],
                 ]);
 
+                // Check if the updated data matches any other row
                 $existingUnit = Unit::where('jabatanId', $request->jabatanId)
                 ->where('namaUnit', strtoupper($request->namaUnit))
                 ->where('id', '!=', $unit->id)
@@ -100,7 +102,7 @@ class UnitController extends Controller
                 if($existingUnit) {
                     return response()->json(['error' => 'Tidak dapat merekodkan unit ini. Unit ' . strtoupper($request->namaUnit) . ' telah wujud.'], 400);
                 }
-
+                    // Apply changes and save
                     $unit->fill($request->only(['jabatanId', 'namaUnit']));
                     $unit->save();
 
