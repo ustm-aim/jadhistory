@@ -9,77 +9,123 @@ use App\Models\User;
 class TetapanPenggunaController extends Controller
 {
     /**
-     * Display list of access request & user list
+     * Permohonan akses.
+     * Display list of access request
      */
-    public function index()
+    public function indexPermohonanAkses()
     {
-        // Access private function
-        $permohonanAkses = $this->getAccessRequest();
-        $senaraiPengguna = $this->getUserList();
+        $permohonanAksess = User::where('statusAuditor', 'Tangguh')
+            ->get();
 
-        return response()->json([
-            'permohonanAkses' => $permohonanAkses,
-            'senaraiPengguna' => $senaraiPengguna,
-        ], 200);
-    }
-
-    private function getAccessRequest()
-    {
-        return User::where('statusAuditor', 'tangguh')->paginate(10);
-    }
-
-    public function getUserList()
-    {
-        return User::with('peranan')
-            ->whereIn('statusAuditor', ['benar', 'sekat'])
-            ->paginate(10);
+        return response()->json($permohonanAksess, 200);
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Permohonan akses.
+     * Give access to user register application.
      */
-    public function create()
+    public function giveAccess(string $userId)
     {
-        //
+        // Find user
+        $user = User::find($userId);
+
+        if ($user) {
+            // Update user status to 'BENAR'
+            $user->statusAuditor = 'BENAR';
+            $user->save();
+
+            return response()->json([
+                'user' => $user,
+                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' berjaya dibenarkan.'
+            ], 200);
+        } else {
+            return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
+        }
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Permohonan akses.
+     * Reject access to user register application.
      */
-    public function store(Request $request)
+    public function rejectAccess(string $userId)
     {
-        //
+        // Find user
+        $user = User::find($userId);
+
+        if ($user) {
+            return response()->json([
+                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' berjaya ditolak.',
+                'user' => User::destroy(($userId))
+            ], 200);
+        } else {
+            return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
+        }
     }
 
     /**
-     * Display the specified resource.
+     * Senarai pengguna.
+     * Display list of user list
      */
-    public function show(string $id)
+    public function indexSenaraiPengguna()
     {
-        //
+        $senaraiPenggunas = User::with('peranan')
+            ->whereIn('statusAuditor', ['BENAR', 'SEKAT'])
+            ->get();
+
+        return response()->json($senaraiPenggunas, 200);
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Senarai pengguna.
+     * Update user level.
      */
-    public function edit(string $id)
+    public function updateUserLevel(Request $request, string $userId)
     {
-        //
     }
 
     /**
-     * Update the specified resource in storage.
+     * Senarai pengguna.
+     * Allow access to user account.
      */
-    public function update(Request $request, string $id)
+    public function allowAccess(string $userId)
     {
-        //
+        // Find user
+        $user = User::find($userId);
+
+        if ($user) {
+            // Update user status to 'BENAR'
+            $user->statusAuditor = 'BENAR';
+            $user->save();
+
+            return response()->json([
+                'user' => $user,
+                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' berjaya dibenarkan.'
+            ], 200);
+        } else {
+            return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
+        }
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Senarai pengguna.
+     * Block access to user account.
      */
-    public function destroy(string $id)
+    public function blockAccess(string $userId)
     {
-        //
+        // Find user
+        $user = User::find($userId);
+
+        if ($user) {
+            // Update user status to 'BENAR'
+            $user->statusAuditor = 'SEKAT';
+            $user->save();
+
+            return response()->json([
+                'user' => $user,
+                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' berjaya disekat.'
+            ], 200);
+        } else {
+            return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
+        }
     }
 }
