@@ -170,4 +170,20 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::delete('/unit/{unitId}', [UnitController::class, 'destroy']);
         Route::get('/unit/display-unit', [UnitController::class, 'getUnit']); // Display wilayah data to the front end
     });
+
+    // Populate data - Choose data from option
+    Route::prefix('option')->group(function () {
+        Route::get('/get-wilayah', [WilayahController::class, 'getWilayah']);
+        Route::get('/get-cawangan', [CawanganController::class, 'getCawangan']);
+
+        Route::get('/get-bahagian', [BahagianController::class, 'getBahagian']);
+        Route::get('/get-jabatan', [JabatanController::class, 'getJabatan']);
+        Route::get('/get-unit', [UnitController::class, 'getUnit']);
+
+        Route::get('/get-jenis-audit', [JenisAuditController::class, 'getJenisAudit']);
+        Route::get('/get-skop-semakan', [SkopSemakanController::class, 'getSkopSemakan']);
+        Route::get('/get-skop-kriteria', [SkopKriteriaController::class, 'getSkopKriteria']);
+        Route::get('/get-aktiviti-semakan', [AktivitiSemakanController::class, 'getAktivitiSemakan']);
+        Route::get('/get-kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'getKriteriaKetidakpatuhan']);
+    });
 });

@@ -127,4 +127,14 @@ class KriteriaKetidakpatuhanController extends Controller
             return response()->json(['error' => 'Maklumat kriteria ketidakpatuhan tidak ditemui'], 404);
         }
     }
+
+    /**
+     * Display kriteria ketidakpatuhan data to the front end.
+    */
+    public function getKriteriaKetidakpatuhan()
+    {
+        $kriteriaKetidakpatuhans = KriteriaKetidakpatuhan::all();
+
+        return response()->json($kriteriaKetidakpatuhans);
+    }
 }

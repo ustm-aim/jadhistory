@@ -115,4 +115,14 @@ class JenisAuditController extends Controller
             return response()->json(['error' => 'Maklumat jenis audit tidak ditemui'], 404);
         }
     }
+
+    /**
+     * Display jenis audit data to the front end.
+    */
+    public function getJenisAudit()
+    {
+        $jenisAudits = JenisAudit::all();
+
+        return response()->json($jenisAudits);
+    }
 }
