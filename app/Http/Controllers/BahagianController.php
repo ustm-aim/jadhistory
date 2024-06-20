@@ -38,68 +38,83 @@ class BahagianController extends Controller
      */
     public function store(Request $request)
     {
+        // Validate the request data
         $validateData = $request->validate([
             'namaBahagian' => ['required', 'string', 'max:255'],
         ]);
 
-        $existingBahagian = Bahagian::where('namaBahagian', strtoupper($request->namaBahagian))->first();
+        // Convert the validated namaBahagian to uppercase
+        $upperNamaBahagian = strtoupper($validateData['namaBahagian']);
 
-        if($existingBahagian) {
-            return response()->json(['error' => 'Tidak dapat merekodkan bahagian ini. ' . strtoupper($request->namaBahagian) . ' telah wujud.'], 400);
+        // Check if the uppercased namaBahagian already exists
+        $existingBahagian = Bahagian::where('namaBahagian', $upperNamaBahagian)->first();
+
+        if ($existingBahagian) {
+            // Return an error if the namaBahagian already exists
+            return response()->json(['error' => 'Tidak dapat merekodkan bahagian ini. ' . $upperNamaBahagian . ' telah wujud.'], 400);
         } else {
-            $bahagian = strtoupper($validateData['namaBahagian']);
-
+            // Create the new Bahagian with the uppercased namaBahagian
             $bahagian = Bahagian::create([
-                'namaBahagian' => $request->namaBahagian,
+                'namaBahagian' => $upperNamaBahagian,
             ]);
         }
 
+        // Return a success response
         return response()->json(['success' => 'Bahagian Berjaya Ditambah', 'data' => $bahagian], 200);
     }
+
 
     /**
      * Update the specified resource in storage.
      */
     public function update(Request $request, string $bahagianId)
     {
+        // Find the existing Bahagian by ID
         $bahagian = Bahagian::find($bahagianId);
 
-        if($bahagian) {
-            // Check changes in request
+        if ($bahagian) {
+            // Validate the request data
             $request->validate([
                 'namaBahagian' => ['required', 'string', 'max:255'],
             ]);
 
+            // Convert the validated namaBahagian to uppercase
+            $upperNamaBahagian = strtoupper($request->namaBahagian);
+
+            // Prepare the request data for comparison
             $requestData = [
-                'namaBahagian' => strtoupper($request->namaBahagian),
+                'namaBahagian' => $upperNamaBahagian,
             ];
 
+            // Prepare the current data for comparison
             $currentData = [
                 'namaBahagian' => $bahagian->namaBahagian,
             ];
 
+            // Check if there are changes to be made
             if (empty(array_diff_assoc($requestData, $currentData))) {
                 return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
             }
 
             // Check if the updated data matches any other row
             $existingBahagian = Bahagian::where('id', '!=', $bahagianId)
-            ->where('namaBahagian', $request->namaBahagian)
-            ->first();
+                ->where('namaBahagian', $upperNamaBahagian)
+                ->first();
 
             if ($existingBahagian) {
-                return response()->json(['error' => 'Tidak dapat merekodkan bahagian ini. Bahagian ' . strtoupper($request->namaBahagian) . ' telah wujud.'], 400);
+                return response()->json(['error' => 'Tidak dapat merekodkan bahagian ini. Bahagian ' . $upperNamaBahagian . ' telah wujud.'], 400);
             }
 
             // Apply changes and save
-            $bahagian->fill($request->only(['namaBahagian']));
+            $bahagian->namaBahagian = $upperNamaBahagian;
             $bahagian->save();
 
             return response()->json(['success' => 'Bahagian berjaya dikemas kini.', 'data' => $bahagian], 200);
-            } else {
-                return response()->json(['error' => 'Bahagian tidak ditemui.'], 400);
-            }
+        } else {
+            return response()->json(['error' => 'Bahagian tidak ditemui.'], 400);
+        }
     }
+
 
     /**
      * Remove the specified resource from storage.
