@@ -7,22 +7,33 @@ use App\Models\Cawangan;
 
 class CawanganController extends Controller
 {
+
     public function search(Request $request) {
-        // Validate the request data
-        $searchCawanganInput = $request->validate([
-            'wilayahId' => ['required'],
-            'namaCawangan' => ['required', 'string', 'max:255'],
-        ]);
+        // Get search input request
+        $searchCawanganInput = $request->cawanganInput;
+        $wilayahId = $request->wilayahId;
 
+        // initialize query builder
+        $query = Cawangan::query();
+
+        // check if cawanganInput is present
         if($searchCawanganInput) {
-            // Get cawangan based on searchCawanganInput
-            $cawangans = Cawangan::where('wilayahId', $request->wilayahId)
-                ->where('namaCawangan', 'LIKE', '%' . $request->namaCawangan . '%')
-                ->paginate(10);
-
-            return response()->json(['data' => $cawangans]);
+            $query->where('namaCawangan', 'LIKE', '%' . $searchCawanganInput . '%');
         }
-        else {
+
+        // check if wilayahId is present
+        if($wilayahId) {
+            $query->where('wilayahId', $wilayahId);
+        }
+
+        // include related wilayah data
+        $query->with('wilayah');
+
+        $cawangans = $query->paginate(10);
+
+        if($cawangans->isNotEmpty()) {
+            return response()->json(['data' => $cawangans]);
+        } else {
             return response()->json(['error' => 'Tiada medan data'], 400);
         }
     }
