@@ -23,6 +23,7 @@ class Audit extends Model
         'aktivitiSemakanId',
         'kriteriaKetidakpatuhanId',
         'tahapRisikoAudit',
+        'kesalahanBerulang',
         'tarikhAudit',
         'catatanAudit',
         'jawatanKakitangan'
@@ -72,14 +73,14 @@ class Audit extends Model
     {
         return $this->belongsTo(SkopKriteria::class, 'skopKriteriaId', 'id');
     }
-    
+
     public function aktivitiSemakan(): BelongsTo
     {
         return $this->belongsTo(AktivitiSemakan::class, 'aktivitiSemakanId', 'id');
-    }    
-    
+    }
+
     public function kriteriaKetidakpatuhan(): BelongsTo
     {
         return $this->belongsTo(KriteriaKetidakpatuhan::class, 'kriteriaKetidakpatuhanId', 'id');
-    }    
+    }
 }
