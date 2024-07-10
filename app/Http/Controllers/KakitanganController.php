@@ -45,14 +45,14 @@ class KakitanganController extends Controller
             'namaKakitangan' => ['required', 'string', 'max:255'],
         ]);
 
+        $idKakitangan = strtoupper($validateData['idKakitangan']);
+        $namaKakitangan = strtoupper($validateData['namaKakitangan']);
+
         $existingKakitangan = Kakitangan::where('idKakitangan', strtoupper($request->idKakitangan))->first();
 
         if ($existingKakitangan) {
             return response()->json(['error' => 'Tidak dapat merekodkan kakitangan ini. ' . strtoupper($request->idKakitangan) . ' telah wujud.'], 400);
         } else {
-
-            $idKakitangan = strtoupper($validateData['idKakitangan']);
-            $namaKakitangan = strtoupper($validateData['namaKakitangan']);
 
             $kakitangan = Kakitangan::create([
                 'idKakitangan' => $idKakitangan,
@@ -72,14 +72,17 @@ class KakitanganController extends Controller
 
         if($kakitangan) {
             // Check changes in request
-            $request->validate([
+            $validateData = $request->validate([
                 'namaKakitangan' => ['sometimes','required', 'string', 'max:255'],
                 'idKakitangan' => ['sometimes','required', 'string', 'max:255'],
             ]);
 
+            $idKakitangan = strtoupper($validateData['idKakitangan']);
+            $namaKakitangan = strtoupper($validateData['namaKakitangan']);
+
             $requestData = [
-                'namaKakitangan' => strtoupper($request->namaKakitangan),
-                'idKakitangan' => strtoupper($request->idKakitangan),
+                'namaKakitangan' => $namaKakitangan,
+                'idKakitangan' => $idKakitangan,
             ];
 
             $currentData = [
