@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Audit;
+use App\Models\Kakitangan;
 
 class RepotIndividuController extends Controller
 {
@@ -14,6 +15,71 @@ class RepotIndividuController extends Controller
     {
         //
     }
+
+    /**
+     * Search through storage.
+     */
+
+    public function search(Request $request)
+    {
+        // Get search input request
+        $searchKakitanganInput = $request->searchKakitanganInput;
+
+        if ($searchKakitanganInput) {
+            // Get kakitangan based on searchKakitanganInput
+            $kakitangans = Kakitangan::where('idKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')
+                ->orWhere('namaKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')
+                ->get();
+
+            if ($kakitangans->count() > 1) {
+                // Initialize an array to store kakitangan information
+                $maklumatKakitangan = [];
+
+                // Iterate over each Kakitangan and get information
+                foreach ($kakitangans as $kakitangan) {
+                    $maklumatKakitangan[] = [
+                        'id' => $kakitangan->id,
+                        'idKakitangan' => $kakitangan->idKakitangan,
+                        'namaKakitangan' => $kakitangan->namaKakitangan,
+                    ];
+                }
+                return response()->json($maklumatKakitangan);
+            } elseif ($kakitangans->count() === 1) {
+                // Kakitangan information
+                $kakitangan = $kakitangans->first();
+
+                // Audit data for kakitangan
+                $senaraiKetidakpatuhanKakitangan = $kakitangan->audits()
+                    ->with([
+                        'kakitangan:id,namaKakitangan',
+                        'wilayah:id,namaWilayah',
+                        'cawangan:id,namaCawangan',
+                        'bahagian:id,namaBahagian',
+                        'jabatan:id,namaJabatan',
+                        'unit:id,namaUnit',
+                        'jenisAudit:id,namaJenisAudit',
+                        'skopSemakan:id,namaSkopSemakan',
+                        'skopKriteria:id,namaSkopKriteria',
+                        'aktivitiSemakan:id,namaAktivitiSemakan',
+                        'kriteriaKetidakpatuhan:id,namaKriteriaKetidakpatuhan'
+                    ])->paginate(10);
+
+                return response()->json([
+                    'maklumatKakitangan' => [
+                        'id' => $kakitangan->id,
+                        'idKakitangan' => $kakitangan->idKakitangan,
+                        'namaKakitangan' => $kakitangan->namaKakitangan,
+                    ],
+                    'senaraiKetidakpatuhanKakitangan' => $senaraiKetidakpatuhanKakitangan,
+                ]);
+            } else {
+                return response()->json(['error' => 'Tiada maklumat kakitangan ditemui'], 400);
+            }
+        } else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
 
     /**
      * Store a newly created resource in storage.
@@ -71,7 +137,7 @@ class RepotIndividuController extends Controller
         if ($audit) {
             // Check changes in request
             $requestData = $request->only([
-                'wilayahId', 
+                'wilayahId',
                 'cawanganId',
                 'jawatanKakitangan',
                 'bahagianId',
@@ -129,7 +195,7 @@ class RepotIndividuController extends Controller
                 ]);
 
                 $audit->fill($request->only([
-                    'wilayahId', 
+                    'wilayahId',
                     'cawanganId',
                     'jawatanKakitangan',
                     'bahagianId',

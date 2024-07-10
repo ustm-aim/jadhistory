@@ -42,7 +42,7 @@ Route::prefix('auth')->group(function () {
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 });
 
-Route::group(['middleware' => ['auth:sanctum']], function () {
+// Route::group(['middleware' => ['auth:sanctum']], function () {
     // Get information about currentauthenticated user
     Route::get('/user', function (Request $request) {
         return $request->user();
@@ -59,6 +59,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::post('/ketidakpatuhan-kakitangan', [RepotIndividuController::class, 'store']);
         Route::put('/ketidakpatuhan-kakitangan/{auditId}', [RepotIndividuController::class, 'update']);
         Route::delete('/ketidakpatuhan-kakitangan/{auditId}', [RepotIndividuController::class, 'destroy']);
+        Route::post('/carian-repot-individu', [RepotIndividuController::class, 'search']);
     });
 
     // Laporan
@@ -186,4 +187,4 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::get('/get-aktiviti-semakan', [AktivitiSemakanController::class, 'getAktivitiSemakan']);
         Route::get('/get-kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'getKriteriaKetidakpatuhan']);
     });
-});
+// });
