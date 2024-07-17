@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('audits', function (Blueprint $table) {
-            $table->foreignId('kesalahanBerulang')->default(false);
+            $table->enum('kesalahanBerulang', ['YA', 'TIDAK']);
+
         });
     }
 
@@ -22,7 +23,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('audits', function (Blueprint $table) {
-            $table->dropColumn('kesalahanBerulang');
         });
     }
 };

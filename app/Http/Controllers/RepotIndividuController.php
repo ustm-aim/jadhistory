@@ -94,7 +94,6 @@ class RepotIndividuController extends Controller
             'bahagianId' => ['required'],
             'jabatanId' => ['required'],
             'unitId' => ['required'],
-            'cawanganId' => ['required'],
             'tarikhAudit' => ['required', 'date'],
             'jenisAuditId' => ['required'],
             'skopSemakanId' => ['required'],
@@ -102,6 +101,7 @@ class RepotIndividuController extends Controller
             'aktivitiSemakanId' => ['required'],
             'kriteriaKetidakpatuhanId' => ['required'],
             'tahapRisikoAudit' => ['required'],
+            'kesalahanBerulang' => ['required'],
             'catatanAudit' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -113,7 +113,6 @@ class RepotIndividuController extends Controller
             'bahagianId' => $request->bahagianId,
             'jabatanId' => $request->jabatanId,
             'unitId' => $request->unitId,
-            'cawanganId' => $request->cawanganId,
             'tarikhAudit' => $request->tarikhAudit,
             'jenisAuditId' => $request->jenisAuditId,
             'skopSemakanId' => $request->skopSemakanId,
@@ -121,6 +120,7 @@ class RepotIndividuController extends Controller
             'aktivitiSemakanId' => $request->aktivitiSemakanId,
             'kriteriaKetidakpatuhanId' => $request->kriteriaKetidakpatuhanId,
             'tahapRisikoAudit' => $request->tahapRisikoAudit,
+            'kesalahanBerulang' => $request->kesalahanBerulang,
             'catatanAudit' => $request->catatanAudit,
         ]);
 
