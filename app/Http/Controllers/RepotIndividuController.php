@@ -227,7 +227,7 @@ class RepotIndividuController extends Controller
         $audit = Audit::find($auditId);
 
         if($audit) {
-            return response()->json(['success' => 'Maklumat Ketidakpatuhan Kakitangan Berjaya Dipadam', Audit::destroy(($audit))], 200);
+            return response()->json(['success' => 'Maklumat Ketidakpatuhan Kakitangan Berjaya Dipadam', Audit::destroy(($auditId))], 200);
         }
         else {
             return response()->json(['error' => 'Maklumat Ketidakpatuhan Kakitangan Tidak Ditemui'], 404);
