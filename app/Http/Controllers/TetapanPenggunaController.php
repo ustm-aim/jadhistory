@@ -14,7 +14,7 @@ class TetapanPenggunaController extends Controller
      */
     public function indexPermohonanAkses()
     {
-        $permohonanAksess = User::where('statusAuditor', 'Tangguh')
+        $permohonanAksess = User::where('statusAuditor', 'TANGGUH')
             ->get();
 
         return response()->json($permohonanAksess, 200);
@@ -36,10 +36,10 @@ class TetapanPenggunaController extends Controller
 
             return response()->json([
                 'user' => $user,
-                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' berjaya dibenarkan.'
+                'success' => 'Akses untuk Pengguna ' . $user->idAuditor . ' Berjaya Dibenarkan.'
             ], 200);
         } else {
-            return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
+            return response()->json(['error' => 'Pengguna Tidak Ditemui.'], 400);
         }
     }
 
@@ -54,11 +54,11 @@ class TetapanPenggunaController extends Controller
 
         if ($user) {
             return response()->json([
-                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' berjaya ditolak.',
+                'success' => 'Akses untuk Pengguna ' . $user->idAuditor . ' Berjaya Ditolak.',
                 'user' => User::destroy(($userId))
             ], 200);
         } else {
-            return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
+            return response()->json(['error' => 'Pengguna Tidak Ditemui.'], 400);
         }
     }
 
@@ -99,10 +99,10 @@ class TetapanPenggunaController extends Controller
 
             return response()->json([
                 'user' => $user,
-                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' berjaya dibenarkan.'
+                'success' => 'Akses untuk Pengguna ' . $user->idAuditor . ' Berjaya Dibenarkan.'
             ], 200);
         } else {
-            return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
+            return response()->json(['error' => 'Pengguna Tidak Ditemui.'], 400);
         }
     }
 
@@ -116,16 +116,16 @@ class TetapanPenggunaController extends Controller
         $user = User::find($userId);
 
         if ($user) {
-            // Update user status to 'BENAR'
+            // Update user status to 'SEKAT'
             $user->statusAuditor = 'SEKAT';
             $user->save();
 
             return response()->json([
                 'user' => $user,
-                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' berjaya disekat.'
+                'success' => 'Akses untuk Pengguna ' . $user->idAuditor . ' Berjaya Disekat.'
             ], 200);
         } else {
-            return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
+            return response()->json(['error' => 'Pengguna Tidak Ditemui.'], 400);
         }
     }
 }
