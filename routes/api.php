@@ -42,7 +42,7 @@ Route::prefix('auth')->group(function () {
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 });
 
-// Route::group(['middleware' => ['auth:sanctum']], function () {
+Route::group(['middleware' => ['auth:sanctum']], function () {
     // Get information about currentauthenticated user
     Route::get('/user', function (Request $request) {
         return $request->user();
@@ -187,4 +187,4 @@ Route::prefix('auth')->group(function () {
         Route::get('/get-aktiviti-semakan', [AktivitiSemakanController::class, 'getAktivitiSemakan']);
         Route::get('/get-kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'getKriteriaKetidakpatuhan']);
     });
-// });
+});
