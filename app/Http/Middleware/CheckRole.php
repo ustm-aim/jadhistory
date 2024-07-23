@@ -26,11 +26,7 @@ class CheckRole
         $userRole = $user->perananId;
 
         if ($userRole === 2) {
-            $superUser = SuperUser::where('userId', $user->id)->first();
-
-            if ($superUser) {
-                return abort(403, 'Unauthorized');
-            }
+            SuperUser::where('userId', $user->id)->first();
         }
 
         if (!in_array($userRole, $roles)) {
