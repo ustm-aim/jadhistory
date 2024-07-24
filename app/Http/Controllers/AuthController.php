@@ -18,16 +18,16 @@ class AuthController extends Controller
             'idAuditor' => ['required', 'string', 'max:255'],
             'kataLaluanAuditor' => ['required'],
         ]);
-    
+
         $user = User::with('peranan')
             ->where('idAuditor', $credentials['idAuditor'])
             ->first();
 
         if ($user && Hash::check($credentials['kataLaluanAuditor'], $user->kataLaluanAuditor)) {
             $token = $user->createToken('StaffAIMToken:' . $credentials['idAuditor']);
-    
+
             $role = $user->peranan->id;
-    
+
             return response()->json([
                 'user' => $user,
                 'role' => $role,
@@ -68,12 +68,12 @@ class AuthController extends Controller
         ]);
 
         $role = $user->peranan->id;
- 
+
         return response()->json([
             'user' => $user,
             'role' => $role,
             'message' => 'Permohonan akaun diterima'
-        ], 201);
+        ], 200);
     }
 
     protected function passwordRules() {

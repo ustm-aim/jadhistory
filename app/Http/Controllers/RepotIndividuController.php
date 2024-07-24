@@ -124,7 +124,7 @@ class RepotIndividuController extends Controller
             'catatanAudit' => $request->catatanAudit,
         ]);
 
-        return response()->json(['success' => 'Ketidakpatuhan Kakitangan Berjaya Ditambah', $audits], 201);
+        return response()->json(['success' => 'Ketidakpatuhan Kakitangan Berjaya Ditambah', $audits], 200);
     }
 
     /**
