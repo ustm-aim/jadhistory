@@ -109,7 +109,7 @@ class RepotIndividuController extends Controller
             'kakitanganId' => $request->kakitanganId,
             'wilayahId' => $request->wilayahId,
             'cawanganId' => $request->cawanganId,
-            'jawatanKakitangan' => $request->jawatanKakitangan,
+            'jawatanKakitangan' => strtoupper($request->jawatanKakitangan),
             'bahagianId' => $request->bahagianId,
             'jabatanId' => $request->jabatanId,
             'unitId' => $request->unitId,
@@ -121,7 +121,7 @@ class RepotIndividuController extends Controller
             'kriteriaKetidakpatuhanId' => $request->kriteriaKetidakpatuhanId,
             'tahapRisikoAudit' => $request->tahapRisikoAudit,
             'kesalahanBerulang' => $request->kesalahanBerulang,
-            'catatanAudit' => $request->catatanAudit,
+            'catatanAudit' => $request->catatanAudit ? strtoupper($request->catatanAudit) : null, // check whether the field is empty first
         ]);
 
         return response()->json(['success' => 'Ketidakpatuhan Kakitangan Berjaya Ditambah', $audits], 200);
@@ -155,24 +155,7 @@ class RepotIndividuController extends Controller
                 'kesalahanBerulang',
             ]);
 
-            $currentData = [
-                'wilayahId' => $request->wilayahId,
-                'cawanganId' => $request->cawanganId,
-                'jawatanKakitangan' => $request->jawatanKakitangan,
-                'bahagianId' => $request->bahagianId,
-                'jabatanId' => $request->jabatanId,
-                'unitId' => $request->unitId,
-                'tarikhAudit' => $request->tarikhAudit,
-                'jenisAuditId' => $request->jenisAuditId,
-                'skopSemakanId' => $request->skopSemakanId,
-                'skopKriteriaId' => $request->skopKriteriaId,
-                'aktivitiSemakanId' => $request->aktivitiSemakanId,
-                'kriteriaKetidakpatuhanId' => $request->kriteriaKetidakpatuhanId,
-                'tahapRisikoAudit' => $request->tahapRisikoAudit,
-                'catatanAudit' => $request->catatanAudit,
-                'kesalahanBerulang' =>$request->kesalahanBerulang,
-            ];
-
+            // Validate request
             $request->validate([
                 'wilayahId' => ['required'],
                 'cawanganId' => ['required'],
@@ -191,35 +174,43 @@ class RepotIndividuController extends Controller
                 'kesalahanBerulang' => ['required'],
             ]);
 
-            $audit->fill($request->only([
-                'wilayahId',
-                'cawanganId',
-                'jawatanKakitangan',
-                'bahagianId',
-                'jabatanId',
-                'unitId',
-                'tarikhAudit',
-                'jenisAuditId',
-                'skopSemakanId',
-                'skopKriteriaId',
-                'aktivitiSemakanId',
-                'kriteriaKetidakpatuhanId',
-                'tahapRisikoAudit',
-                'catatanAudit',
-                'kesalahanBerulang',
-            ]));
+            // Convert to uppercase
+            $requestData['jawatanKakitangan'] = strtoupper($requestData['jawatanKakitangan']);
+            if (isset($requestData['catatanAudit'])) {
+                $requestData['catatanAudit'] = strtoupper($requestData['catatanAudit']);
+            }
 
+            // Current data
+            $currentData = [
+                'wilayahId' => $audit->wilayahId,
+                'cawanganId' => $audit->cawanganId,
+                'jawatanKakitangan' => $audit->jawatanKakitangan,
+                'bahagianId' => $audit->bahagianId,
+                'jabatanId' => $audit->jabatanId,
+                'unitId' => $audit->unitId,
+                'tarikhAudit' => $audit->tarikhAudit,
+                'jenisAuditId' => $audit->jenisAuditId,
+                'skopSemakanId' => $audit->skopSemakanId,
+                'skopKriteriaId' => $audit->skopKriteriaId,
+                'aktivitiSemakanId' => $audit->aktivitiSemakanId,
+                'kriteriaKetidakpatuhanId' => $audit->kriteriaKetidakpatuhanId,
+                'tahapRisikoAudit' => $audit->tahapRisikoAudit,
+                'catatanAudit' => $audit->catatanAudit,
+                'kesalahanBerulang' =>$audit->kesalahanBerulang,
+            ];
+
+            // Check for no changes
+            if (empty(array_diff_assoc($requestData, $currentData))) {
+                return response()->json(['error' => 'Tiada medan input dikemaskini.'], 400);
+            }
+
+            // Update audit with new data
+            $audit->fill($requestData);
             $audit->save();
 
             return response()->json(['success' => 'Ketidakpatuhan Kakitangan Berjaya Dikemas Kini.', $audit], 200);
-
-            // if (empty(array_diff_assoc($requestData, $currentData))) {
-            //     return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
-            // }
-            // else {
-
-            // }
         }
+        return response()->json(['error' => 'Audit tidak dijumpai.'], 404);
     }
 
     /**
