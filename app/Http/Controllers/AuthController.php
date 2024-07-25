@@ -58,9 +58,13 @@ class AuthController extends Controller
             'kataLaluanAuditor' => $this->passwordRules(),
         ]);
 
+        // Convert idAuditor and namaAuditor to uppercase
+        $idAuditor = strtoupper($request->idAuditor);
+        $namaAuditor = strtoupper($request->namaAuditor);
+
         $user = User::create([
-            'idAuditor' => $request->idAuditor,
-            'namaAuditor' => $request->namaAuditor,
+            'idAuditor' => $idAuditor,
+            'namaAuditor' => $namaAuditor,
             'emelAuditor' => $request->emelAuditor,
             'kataLaluanAuditor' => Hash::make($request->kataLaluanAuditor),
             'statusAuditor' => 'Tangguh',
