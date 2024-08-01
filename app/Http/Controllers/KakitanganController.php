@@ -29,7 +29,8 @@ class KakitanganController extends Controller
      */
     public function index()
     {
-        $kakitangans = Kakitangan::paginate(10);
+        // $kakitangans = Kakitangan::paginate(10);
+        $kakitangans = Kakitangan::all();
 
         return response()->json($kakitangans);
     }
