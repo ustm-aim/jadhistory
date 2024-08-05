@@ -56,10 +56,10 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
     // Repot Individu
     Route::prefix('repot-individu')->group(function () {
+        Route::post('/carian-repot-individu', [RepotIndividuController::class, 'search']);
         Route::post('/ketidakpatuhan-kakitangan', [RepotIndividuController::class, 'store']);
         Route::put('/ketidakpatuhan-kakitangan/{auditId}', [RepotIndividuController::class, 'update']);
         Route::delete('/ketidakpatuhan-kakitangan/{auditId}', [RepotIndividuController::class, 'destroy']);
-        Route::post('/carian-repot-individu', [RepotIndividuController::class, 'search']);
     });
 
     // Laporan
@@ -173,6 +173,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     });
 
     // Populate data - Choose data from option
+    
     Route::prefix('option')->group(function () {
         Route::get('/get-wilayah', [WilayahController::class, 'getWilayah']);
         Route::get('/get-cawangan', [CawanganController::class, 'getCawangan']);
