@@ -30,7 +30,7 @@ class AktivitiSemakanController extends Controller
      */
     public function index()
     {
-        $aktivitiSemakans = AktivitiSemakan::with('skopKriteria', 'skopKriteria.skopSemakan')->paginate(10);
+        $aktivitiSemakans = AktivitiSemakan::with('skopKriteria', 'skopKriteria.skopSemakan')->all();
 
         return response()->json($aktivitiSemakans);
     }

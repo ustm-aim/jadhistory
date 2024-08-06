@@ -43,7 +43,7 @@ class CawanganController extends Controller
      */
     public function index()
     {
-        $cawangans = Cawangan::with('wilayah')->paginate(10);
+        $cawangans = Cawangan::with('wilayah')->all();
 
         return response()->json($cawangans);
     }

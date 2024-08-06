@@ -28,7 +28,7 @@ class JenisAuditController extends Controller
      */
     public function index()
     {
-        $jenisAudits = JenisAudit::paginate(10);
+        $jenisAudits = JenisAudit::all();
 
         return response()->json($jenisAudits);
     }

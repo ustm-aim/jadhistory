@@ -34,7 +34,7 @@ class UnitController extends Controller
      */
     public function index()
     {
-        $units = Unit::with('jabatan', 'jabatan.bahagian')->paginate(10);
+        $units = Unit::with('jabatan', 'jabatan.bahagian')->all();
 
         return response()->json($units);
     }

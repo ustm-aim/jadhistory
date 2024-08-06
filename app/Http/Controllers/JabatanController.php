@@ -32,7 +32,7 @@ class JabatanController extends Controller
      */
     public function index()
     {
-        $jabatans = Jabatan::with('bahagian')->paginate(10);
+        $jabatans = Jabatan::with('bahagian')->all();
 
         return response()->json($jabatans);
     }

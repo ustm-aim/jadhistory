@@ -28,7 +28,7 @@ class WilayahController extends Controller
      */
     public function index()
     {
-        $wilayahs = Wilayah::paginate(10);
+        $wilayahs = Wilayah::all();
 
         return response()->json($wilayahs);
     }

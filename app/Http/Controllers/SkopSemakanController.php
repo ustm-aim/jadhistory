@@ -28,7 +28,7 @@ class SkopSemakanController extends Controller
      */
     public function index()
     {
-        $skopSemakans = SkopSemakan::paginate(10);
+        $skopSemakans = SkopSemakan::all();
 
         return response()->json($skopSemakans);
     }

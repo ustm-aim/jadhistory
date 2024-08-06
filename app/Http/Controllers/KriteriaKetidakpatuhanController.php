@@ -35,7 +35,7 @@ class KriteriaKetidakpatuhanController extends Controller
      */
     public function index()
     {
-        $kriteriaKetidakpatuhans = KriteriaKetidakpatuhan::with('aktivitiSemakan.skopKriteria.skopSemakan')->paginate(10);
+        $kriteriaKetidakpatuhans = KriteriaKetidakpatuhan::with('aktivitiSemakan.skopKriteria.skopSemakan')->all();
 
         return response()->json($kriteriaKetidakpatuhans);
     }
