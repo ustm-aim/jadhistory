@@ -35,7 +35,7 @@ class KriteriaKetidakpatuhanController extends Controller
      */
     public function index()
     {
-        $kriteriaKetidakpatuhans = KriteriaKetidakpatuhan::with('aktivitiSemakan.skopKriteria.skopSemakan')->all();
+        $kriteriaKetidakpatuhans = KriteriaKetidakpatuhan::with('aktivitiSemakan.skopKriteria.skopSemakan')->get();
 
         return response()->json($kriteriaKetidakpatuhans);
     }
@@ -102,7 +102,10 @@ class KriteriaKetidakpatuhanController extends Controller
                     return response()->json(['error' => 'Tidak dapat merekodkan kriteria ketidakpatuhan ini. Kriteria ketidakpatuhan ' . strtoupper($request->namaKriteriaKetidakpatuhan) . ' telah wujud.'], 400);
                 }
                     // Apply changes and save
-                    $kriteriaKetidakpatuhan->fill($request->only(['aktivitiSemakanId', 'namaKriteriaKetidakpatuhan']));
+                    $kriteriaKetidakpatuhan->fill([
+                        'aktivitiSemakanId' => $request -> aktivitiSemakanId,
+                        'namaKriteriaKetidakpatuhan' => strtoupper($request->namaKriteriaKetidakpatuhan),
+                    ]);
                     $kriteriaKetidakpatuhan->save();
 
                     return response()->json(['success' => 'Kriteria ketidakpatuhan berjaya dikemas kini.', 'data' => $kriteriaKetidakpatuhan], 200);

@@ -32,7 +32,7 @@ class JabatanController extends Controller
      */
     public function index()
     {
-        $jabatans = Jabatan::with('bahagian')->all();
+        $jabatans = Jabatan::with('bahagian')->get();
 
         return response()->json($jabatans);
     }
@@ -101,7 +101,9 @@ class JabatanController extends Controller
                 else {
 
                     // Apply changes and save
-                    $jabatan->fill($request->only(['bahagianId', 'namaJabatan']));
+                    $jabatan->fill([
+                        'bahagianId' => $request -> bahagianId,
+                        'namaJabatan' => strtoupper($request->namaJabatan)]);
                     $jabatan->save();
 
                     return response()->json(['success' => 'Jabatan berjaya dikemas kini.', 'data' => $jabatan], 200);

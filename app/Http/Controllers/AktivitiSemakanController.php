@@ -30,7 +30,7 @@ class AktivitiSemakanController extends Controller
      */
     public function index()
     {
-        $aktivitiSemakans = AktivitiSemakan::with('skopKriteria', 'skopKriteria.skopSemakan')->all();
+        $aktivitiSemakans = AktivitiSemakan::with('skopKriteria', 'skopKriteria.skopSemakan')->get();
 
         return response()->json($aktivitiSemakans);
     }
@@ -92,7 +92,10 @@ class AktivitiSemakanController extends Controller
                 }
 
                 // Apply changes and save
-                $aktivitiSemakan->fill($request->only(['skopKriteriaId', 'namaAktivitiSemakan']));
+                $aktivitiSemakan->fill([
+                    'skopKriteriaId' => $request->skopKriteriaId,
+                    'namaAktivitiSemakan' => strtoupper($request->namaAktivitiSemakan),
+                ]);
                 $aktivitiSemakan->save();
 
                 return response()->json(['success' => 'Aktiviti Semakan berjaya dikemas kini.', 'data' => $aktivitiSemakan], 200);

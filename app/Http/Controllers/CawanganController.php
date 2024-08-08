@@ -43,7 +43,7 @@ class CawanganController extends Controller
      */
     public function index()
     {
-        $cawangans = Cawangan::with('wilayah')->all();
+        $cawangans = Cawangan::with('wilayah')->get();
 
         return response()->json($cawangans);
     }
@@ -107,7 +107,10 @@ class CawanganController extends Controller
                 }
 
                 // Apply changes and save
-                $cawangan->fill($request->only(['wilayahId', 'namaCawangan']));
+                $cawangan->fill([
+                    'wilayahId' => $request ->wilayahId,
+                    'namaCawangan' => strtoupper($request->namaCawangan),
+                ]);
                 $cawangan->save();
 
                 return response()->json(['success' => 'Cawangan berjaya dikemas kini.', 'data' => $cawangan], 200);

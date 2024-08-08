@@ -35,7 +35,7 @@ class SkopKriteriaController extends Controller
      */
     public function index()
     {
-        $skopKriterias = SkopKriteria::with('skopSemakan')->all();
+        $skopKriterias = SkopKriteria::with('skopSemakan')->get();
 
         return response()->json($skopKriterias);
     }
@@ -103,7 +103,10 @@ class SkopKriteriaController extends Controller
                 }
 
                 // Apply changes and save
-                $skopKriteria->fill($request->only(['skopSemakanId', 'namaSkopKriteria']));
+                $skopKriteria->fill([
+                    'skopSemakanId' => $request -> skopSemakanId,
+                    'namaSkopKriteria' => strtoupper($request -> namaSkopKriteria),
+                ]);
                 $skopKriteria->save();
 
                 return response()->json(['success' => 'Skop Kriteria berjaya dikemas kini.', 'data' => $skopKriteria], 200);

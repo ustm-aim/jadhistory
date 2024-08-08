@@ -34,7 +34,7 @@ class UnitController extends Controller
      */
     public function index()
     {
-        $units = Unit::with('jabatan', 'jabatan.bahagian')->all();
+        $units = Unit::with('jabatan', 'jabatan.bahagian')->get();
 
         return response()->json($units);
     }
@@ -103,7 +103,10 @@ class UnitController extends Controller
                     return response()->json(['error' => 'Tidak dapat merekodkan unit ini. Unit ' . strtoupper($request->namaUnit) . ' telah wujud.'], 400);
                 }
                     // Apply changes and save
-                    $unit->fill($request->only(['jabatanId', 'namaUnit']));
+                    $unit->fill([
+                        'jabatanId' => $request -> jabatanId,
+                        'namaUnit' => strtoupper($request -> namaUnit),
+                    ]);
                     $unit->save();
 
                     return response()->json(['success' => 'Unit berjaya dikemas kini.', 'data' => $unit], 200);
