@@ -36,10 +36,10 @@ class TetapanPenggunaController extends Controller
 
             return response()->json([
                 'user' => $user,
-                'success' => 'Akses untuk Pengguna ' . $user->idAuditor . ' Berjaya Dibenarkan.'
+                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' Berjaya dibenarkan.'
             ], 200);
         } else {
-            return response()->json(['error' => 'Pengguna Tidak Ditemui.'], 400);
+            return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
         }
     }
 
@@ -54,11 +54,11 @@ class TetapanPenggunaController extends Controller
 
         if ($user) {
             return response()->json([
-                'success' => 'Akses untuk Pengguna ' . $user->idAuditor . ' Berjaya Ditolak.',
+                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' Berjaya ditolak.',
                 'user' => User::destroy(($userId))
             ], 200);
         } else {
-            return response()->json(['error' => 'Pengguna Tidak Ditemui.'], 400);
+            return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
         }
     }
 
@@ -99,10 +99,10 @@ class TetapanPenggunaController extends Controller
 
             return response()->json([
                 'user' => $user,
-                'success' => 'Akses untuk Pengguna ' . $user->idAuditor . ' Berjaya Dibenarkan.'
+                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' Berjaya dibenarkan.'
             ], 200);
         } else {
-            return response()->json(['error' => 'Pengguna Tidak Ditemui.'], 400);
+            return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
         }
     }
 
@@ -122,10 +122,10 @@ class TetapanPenggunaController extends Controller
 
             return response()->json([
                 'user' => $user,
-                'success' => 'Akses untuk Pengguna ' . $user->idAuditor . ' Berjaya Disekat.'
+                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' Berjaya disekat.'
             ], 200);
         } else {
-            return response()->json(['error' => 'Pengguna Tidak Ditemui.'], 400);
+            return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
         }
     }
 }

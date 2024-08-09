@@ -57,7 +57,7 @@ class AktivitiSemakanController extends Controller
             ]);
         }
 
-        return response()->json(['success' => 'Aktiviti Semakan Berjaya Ditambah', 'data' => $aktivitiSemakan], 200);
+        return response()->json(['success' => 'Aktiviti semakan berjaya ditambah', 'data' => $aktivitiSemakan], 200);
     }
 
     public function update(Request $request, string $aktivitiSemakanId)
@@ -88,7 +88,7 @@ class AktivitiSemakanController extends Controller
                 ->first();
 
                 if($existingAktivitiSemakan) {
-                    return response()->json(['error' => 'Tidak dapat merekodkan aktiviti semakan ini. Aktiviti Semakan ' . strtoupper($request->namaAktivitiSemakan) . ' telah wujud.'], 400);
+                    return response()->json(['error' => 'Tidak dapat merekodkan aktiviti semakan ini. Aktiviti semakan ' . strtoupper($request->namaAktivitiSemakan) . ' telah wujud.'], 400);
                 }
 
                 // Apply changes and save
@@ -98,11 +98,11 @@ class AktivitiSemakanController extends Controller
                 ]);
                 $aktivitiSemakan->save();
 
-                return response()->json(['success' => 'Aktiviti Semakan berjaya dikemas kini.', 'data' => $aktivitiSemakan], 200);
+                return response()->json(['success' => 'Aktiviti semakan berjaya dikemas kini.', 'data' => $aktivitiSemakan], 200);
             }
         }
         else {
-            return response()->json(['error' => 'Aktiviti Semakan tidak ditemui.'], 400);
+            return response()->json(['error' => 'Aktiviti semakan tidak ditemui.'], 400);
         }
     }
 
@@ -114,10 +114,10 @@ class AktivitiSemakanController extends Controller
         $aktivitiSemakan = AktivitiSemakan::find($aktivitiSemakanId);
 
         if($aktivitiSemakan) {
-            return response()->json(['success' => 'Maklumat unit berjaya dipadam', 'data' => AktivitiSemakan::destroy(($aktivitiSemakanId))], 200);
+            return response()->json(['success' => 'Maklumat aktiviti semakan berjaya dipadam', 'data' => AktivitiSemakan::destroy(($aktivitiSemakanId))], 200);
         }
         else {
-            return response()->json(['error' => 'Maklumat unit tidak ditemui'], 404);
+            return response()->json(['error' => 'Maklumat aktiviti semakan tidak ditemui'], 404);
         }
     }
 

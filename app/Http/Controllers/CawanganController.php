@@ -69,7 +69,7 @@ class CawanganController extends Controller
             ]);
         }
 
-        return response()->json(['success' => 'Cawangan Berjaya Ditambah', 'data' => $cawangan], 200);
+        return response()->json(['success' => 'Cawangan berjaya ditambah', 'data' => $cawangan], 200);
     }
 
     /**

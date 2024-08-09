@@ -54,7 +54,7 @@ class JenisAuditController extends Controller
             ]);
         }
 
-        return response()->json(['success' => 'Jenis Audit Berjaya Ditambah', 'data' => $jenisAudit], 200);
+        return response()->json(['success' => 'Jenis audit berjaya ditambah', 'data' => $jenisAudit], 200);
     }
 
     /**
@@ -88,7 +88,7 @@ class JenisAuditController extends Controller
             ->first();
 
             if ($existingJenisAudit) {
-                return response()->json(['error' => 'Tidak dapat merekodkan jenis audit ini. Jenis Audit ' . strtoupper($request->namaJenisAudit) . ' telah wujud.'], 400);
+                return response()->json(['error' => 'Tidak dapat merekodkan jenis audit ini. Jenis audit ' . strtoupper($request->namaJenisAudit) . ' telah wujud.'], 400);
             }
 
             // Apply changes and save
@@ -97,7 +97,7 @@ class JenisAuditController extends Controller
 
             return response()->json(['success' => 'Jenis audit berjaya dikemas kini.', 'data' => $jenisAudit], 200);
             } else {
-                return response()->json(['error' => 'Jenis Audit tidak ditemui.'], 400);
+                return response()->json(['error' => 'Jenis audit tidak ditemui.'], 400);
             }
     }
 

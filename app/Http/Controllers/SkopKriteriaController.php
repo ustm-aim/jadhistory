@@ -65,7 +65,7 @@ class SkopKriteriaController extends Controller
             ]);
         }
 
-        return response()->json(['success' => 'Skop Kriteria Berjaya Ditambah', 'data' => $skopKriteria], 200);
+        return response()->json(['success' => 'Skop kriteria berjaya ditambah', 'data' => $skopKriteria], 200);
     }
 
     /**
@@ -109,11 +109,11 @@ class SkopKriteriaController extends Controller
                 ]);
                 $skopKriteria->save();
 
-                return response()->json(['success' => 'Skop Kriteria berjaya dikemas kini.', 'data' => $skopKriteria], 200);
+                return response()->json(['success' => 'Skop kriteria berjaya dikemas kini.', 'data' => $skopKriteria], 200);
             }
         }
         else {
-            return response()->json(['error' => 'Skop Kriteria tidak ditemui.'], 400);
+            return response()->json(['error' => 'Skop kriteria tidak ditemui.'], 400);
         }
     }
 

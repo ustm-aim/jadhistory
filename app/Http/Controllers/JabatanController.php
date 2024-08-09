@@ -62,7 +62,7 @@ class JabatanController extends Controller
             ]);
         }
 
-        return response()->json(['success' => 'Jabatan Berjaya Ditambah', 'data' => $jabatan], 200);
+        return response()->json(['success' => 'Jabatan berjaya ditambah', 'data' => $jabatan], 200);
     }
 
     /**

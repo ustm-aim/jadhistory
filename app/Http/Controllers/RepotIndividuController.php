@@ -124,7 +124,7 @@ class RepotIndividuController extends Controller
             'catatanAudit' => $request->catatanAudit ? strtoupper($request->catatanAudit) : null, // check whether the field is empty first
         ]);
 
-        return response()->json(['success' => 'Ketidakpatuhan Kakitangan Berjaya Ditambah', $audits], 200);
+        return response()->json(['success' => 'Ketidakpatuhan kakitangan berjaya ditambah', $audits], 200);
     }
 
     /**
@@ -208,7 +208,7 @@ class RepotIndividuController extends Controller
             $audit->fill($requestData);
             $audit->save();
 
-            return response()->json(['success' => 'Ketidakpatuhan Kakitangan Berjaya Dikemas Kini.', $audit], 200);
+            return response()->json(['success' => 'Ketidakpatuhan kakitangan berjaya dikemaskini.', $audit], 200);
         }
         return response()->json(['error' => 'Audit tidak dijumpai.'], 404);
     }
@@ -221,10 +221,10 @@ class RepotIndividuController extends Controller
         $audit = Audit::find($auditId);
 
         if($audit) {
-            return response()->json(['success' => 'Maklumat Ketidakpatuhan Kakitangan Berjaya Dipadam', Audit::destroy(($auditId))], 200);
+            return response()->json(['success' => 'Maklumat ketidakpatuhan kakitangan berjaya dipadam', Audit::destroy(($auditId))], 200);
         }
         else {
-            return response()->json(['error' => 'Maklumat Ketidakpatuhan Kakitangan Tidak Ditemui'], 404);
+            return response()->json(['error' => 'Maklumat ketidakpatuhan kakitangan tidak ditemui'], 404);
         }
     }
 }

@@ -64,7 +64,7 @@ class UnitController extends Controller
             ]);
         }
 
-        return response()->json(['success' => 'Unit Berjaya Ditambah', 'data' => $unit], 200);
+        return response()->json(['success' => 'Unit berjaya ditambah', 'data' => $unit], 200);
     }
 
     /**

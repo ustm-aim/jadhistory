@@ -112,7 +112,7 @@ class KriteriaKetidakpatuhanController extends Controller
                 }
             }
         else {
-            return response()->json(['error' => 'Kriteria Ketidakpatuhan tidak ditemui.'], 400);
+            return response()->json(['error' => 'Kriteria ketidakpatuhan tidak ditemui.'], 400);
         }
     }
 
