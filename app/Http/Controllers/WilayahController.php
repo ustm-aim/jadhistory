@@ -28,7 +28,7 @@ class WilayahController extends Controller
      */
     public function index()
     {
-        $wilayahs = Wilayah::paginate(10);
+        $wilayahs = Wilayah::all();
 
         return response()->json($wilayahs);
     }
@@ -45,7 +45,7 @@ class WilayahController extends Controller
         $existingWilayah = Wilayah::where('namaWilayah', strtoupper($request->namaWilayah))->first();
 
         if($existingWilayah) {
-            return response()->json(['error' => 'Tidak dapat merekodkan Wilayah ini. ' . strtoupper($request->namaWilayah) . ' telah wujud.'], 400);
+            return response()->json(['error' => 'Tidak dapat merekodkan wilayah ini. Wilayah ' . strtoupper($request->namaWilayah) . ' telah wujud.'], 400);
         } else {
             $wilayah = strtoupper($validateData['namaWilayah']);
 
@@ -54,7 +54,7 @@ class WilayahController extends Controller
             ]);
         }
 
-        return response()->json(['success' => 'Wilayah Berjaya Ditambah', 'data' => $wilayah], 200);
+        return response()->json(['success' => 'Wilayah berjaya ditambah', 'data' => $wilayah], 200);
     }
 
     /**

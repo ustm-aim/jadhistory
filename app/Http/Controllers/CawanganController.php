@@ -43,7 +43,7 @@ class CawanganController extends Controller
      */
     public function index()
     {
-        $cawangans = Cawangan::with('wilayah')->paginate(10);
+        $cawangans = Cawangan::with('wilayah')->get();
 
         return response()->json($cawangans);
     }
@@ -69,7 +69,7 @@ class CawanganController extends Controller
             ]);
         }
 
-        return response()->json(['success' => 'Cawangan Berjaya Ditambah', 'data' => $cawangan], 200);
+        return response()->json(['success' => 'Cawangan berjaya ditambah', 'data' => $cawangan], 200);
     }
 
     /**
@@ -107,7 +107,10 @@ class CawanganController extends Controller
                 }
 
                 // Apply changes and save
-                $cawangan->fill($request->only(['wilayahId', 'namaCawangan']));
+                $cawangan->fill([
+                    'wilayahId' => $request ->wilayahId,
+                    'namaCawangan' => strtoupper($request->namaCawangan),
+                ]);
                 $cawangan->save();
 
                 return response()->json(['success' => 'Cawangan berjaya dikemas kini.', 'data' => $cawangan], 200);

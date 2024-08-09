@@ -16,7 +16,7 @@ class TetapanProfilController extends Controller
     public function resetPassword(Request $request) {
         // Get current authenticated user
         $user = Auth::user();
-    
+
         // Check if $user is an instance of the User model
         if (!$user instanceof User) {
             return response()->json(['error' => 'Pengguna tidak ditemui.'], 404);

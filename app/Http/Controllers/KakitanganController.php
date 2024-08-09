@@ -29,7 +29,8 @@ class KakitanganController extends Controller
      */
     public function index()
     {
-        $kakitangans = Kakitangan::paginate(10);
+        // $kakitangans = Kakitangan::paginate(10);
+        $kakitangans = Kakitangan::all();
 
         return response()->json($kakitangans);
     }
@@ -59,7 +60,7 @@ class KakitanganController extends Controller
                 'namaKakitangan' => $namaKakitangan,
             ]);
 
-            return response()->json(['success' => 'Kakitangan Berjaya Ditambah', 'data' => $kakitangan], 200);
+            return response()->json(['success' => 'Kakitangan berjaya ditambah', 'data' => $kakitangan], 200);
         }
     }
 

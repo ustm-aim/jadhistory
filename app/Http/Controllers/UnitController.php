@@ -34,7 +34,7 @@ class UnitController extends Controller
      */
     public function index()
     {
-        $units = Unit::with('jabatan', 'jabatan.bahagian')->paginate(10);
+        $units = Unit::with('jabatan', 'jabatan.bahagian')->get();
 
         return response()->json($units);
     }
@@ -64,7 +64,7 @@ class UnitController extends Controller
             ]);
         }
 
-        return response()->json(['success' => 'Unit Berjaya Ditambah', 'data' => $unit], 200);
+        return response()->json(['success' => 'Unit berjaya ditambah', 'data' => $unit], 200);
     }
 
     /**
@@ -103,7 +103,10 @@ class UnitController extends Controller
                     return response()->json(['error' => 'Tidak dapat merekodkan unit ini. Unit ' . strtoupper($request->namaUnit) . ' telah wujud.'], 400);
                 }
                     // Apply changes and save
-                    $unit->fill($request->only(['jabatanId', 'namaUnit']));
+                    $unit->fill([
+                        'jabatanId' => $request -> jabatanId,
+                        'namaUnit' => strtoupper($request -> namaUnit),
+                    ]);
                     $unit->save();
 
                     return response()->json(['success' => 'Unit berjaya dikemas kini.', 'data' => $unit], 200);

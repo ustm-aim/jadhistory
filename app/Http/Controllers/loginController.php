@@ -12,21 +12,21 @@ class loginController extends Controller
     public function sign_In(Request $request){
 
         if(!$request->input('staffId') && !$request->input('staffPassword')){
-            return "sila isi staff id dan password";
+            return "Sila isi ID kakitangan dan kata laluan";
         }
-        
 
-    $login = User::where('idAuditor', '=', $request->input('staffId'));    
+
+    $login = User::where('idAuditor', '=', $request->input('staffId'));
     $rs = $login->first();
-    
+
     if(!$rs){
-        return"tiada data";
+        return"Tiada data";
     }
     if(hash::check($request->input('staffPassword'),$rs->passwordAuditor))
     {
         return response()->json($rs, 200);
     }else{
-        return "kata laluan tidak betul";
+        return "Kata laluan tidak betul";
     }
 }
 }

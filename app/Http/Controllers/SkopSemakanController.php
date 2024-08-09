@@ -28,7 +28,7 @@ class SkopSemakanController extends Controller
      */
     public function index()
     {
-        $skopSemakans = SkopSemakan::paginate(10);
+        $skopSemakans = SkopSemakan::all();
 
         return response()->json($skopSemakans);
     }
@@ -54,7 +54,7 @@ class SkopSemakanController extends Controller
             ]);
         }
 
-        return response()->json(['success' => 'Skop Semakan Berjaya Ditambah', 'data' => $skopSemakan], 200);
+        return response()->json(['success' => 'Skop semakan berjaya ditambah', 'data' => $skopSemakan], 200);
     }
 
     /**

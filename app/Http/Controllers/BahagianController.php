@@ -28,7 +28,7 @@ class BahagianController extends Controller
      */
     public function index()
     {
-        $bahagians = Bahagian::paginate(10);
+        $bahagians = Bahagian::all();
 
         return response()->json($bahagians);
     }
@@ -60,7 +60,7 @@ class BahagianController extends Controller
         }
 
         // Return a success response
-        return response()->json(['success' => 'Bahagian Berjaya Ditambah', 'data' => $bahagian], 200);
+        return response()->json(['success' => 'Bahagian berjaya ditambah', 'data' => $bahagian], 200);
     }
 
 
