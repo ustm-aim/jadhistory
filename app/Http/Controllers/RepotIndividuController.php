@@ -31,20 +31,7 @@ class RepotIndividuController extends Controller
                 ->orWhere('namaKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')
                 ->get();
 
-            if ($kakitangans->count() > 1) {
-                // Initialize an array to store kakitangan information
-                $maklumatKakitangan = [];
-
-                // Iterate over each Kakitangan and get information
-                foreach ($kakitangans as $kakitangan) {
-                    $maklumatKakitangan[] = [
-                        'id' => $kakitangan->id,
-                        'idKakitangan' => $kakitangan->idKakitangan,
-                        'namaKakitangan' => $kakitangan->namaKakitangan,
-                    ];
-                }
-                return response()->json($maklumatKakitangan);
-            } elseif ($kakitangans->count() === 1) {
+            if ($kakitangans) {
                 // Kakitangan information
                 $kakitangan = $kakitangans->first();
 
@@ -62,7 +49,7 @@ class RepotIndividuController extends Controller
                         'skopKriteria:id,namaSkopKriteria',
                         'aktivitiSemakan:id,namaAktivitiSemakan',
                         'kriteriaKetidakpatuhan:id,namaKriteriaKetidakpatuhan'
-                    ])->paginate(10);
+                    ])->get();
 
                 return response()->json([
                     'maklumatKakitangan' => [
@@ -71,15 +58,14 @@ class RepotIndividuController extends Controller
                         'namaKakitangan' => $kakitangan->namaKakitangan,
                     ],
                     'senaraiKetidakpatuhanKakitangan' => $senaraiKetidakpatuhanKakitangan,
-                ]);
+                ], 200);
             } else {
-                return response()->json(['error' => 'Tiada maklumat kakitangan ditemui'], 400);
+                return response()->json(['error' => 'Tiada Maklumat Kakitangan Ditemui'], 400);
             }
         } else {
             return response()->json(['error' => 'Tiada medan data'], 400);
         }
     }
-
 
     /**
      * Store a newly created resource in storage.
