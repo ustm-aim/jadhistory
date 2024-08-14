@@ -8,6 +8,29 @@ use App\Models\Audit;
 class LaporanController extends Controller
 {
     /**
+     * Display list of laporan.
+     */
+    public function index()
+    {
+        $audits = Audit::with(
+            'kakitangan',
+            'wilayah',
+            'cawangan',
+            'bahagian',
+            'jabatan',
+            'unit',
+            'jenisAudit',
+            'skopSemakan',
+            'skopKriteria',
+            'aktivitiSemakan',
+            'kriteriaKetidakpatuhan'
+        )
+        ->get();
+
+        return response()->json($audits, 200);
+    }
+
+    /**
      * Search for ketidakpatuhan kakitangan.
      */
     public function search(Request $request)

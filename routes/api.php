@@ -64,7 +64,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
     // Laporan
     Route::prefix('laporan')->group(function () {
-        Route::post('/carian-laporan/ketidakpatuhan-kakitangan', [LaporanController::class, 'search']);
+        Route::get('/repot-individu', [LaporanController::class, 'index']);
     });
 
     // Tetapan Pengguna
