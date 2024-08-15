@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\SuperUser;
 
 class TetapanPenggunaController extends Controller
 {
@@ -81,6 +82,43 @@ class TetapanPenggunaController extends Controller
      */
     public function updateUserLevel(Request $request, string $userId)
     {
+        $user = User::find($userId);
+
+        // Check current user role
+        $currentRole = $user->perananId;
+
+        if ($currentRole === $request->perananId) {
+            $roleName = $user->peranan->namaPeranan;
+            
+            return response()->json([
+                'error' => 'Tidak Dapat Mengemaskini Pengguna Ini. Pengguna Merupakan ' . $roleName
+            ], 400);
+        } else {
+            if ($request->perananId === 1) {
+                // Update user's perananId
+                $user->perananId = $request->perananId;
+                $user->save();
+
+                // Delete current user from super user
+                SuperUser::destroy($userId);
+            }
+
+            if ($request->perananId === 2) {
+                // Update user's perananId
+                $user->perananId = $request->perananId;
+                $user->save();
+
+                // Create new super user
+                SuperUser::create([
+                    'userId' => $userId
+                ]);
+            }
+
+            return response()->json([
+                'user' => $user,
+                'success' => 'Tahap Pengguna ' . $user->idAuditor . ' Berjaya Dikemaskini.'
+            ], 200);
+        }
     }
 
     /**

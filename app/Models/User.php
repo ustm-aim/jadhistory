@@ -67,7 +67,7 @@ class User extends Authenticatable
         return $this->belongsTo(Peranan::class, 'perananId');
     }
 
-    public function superAdmins(): HasMany
+    public function superUsers(): HasMany
     {
         return $this->hasMany(SuperUser::class, 'userId');
     }
