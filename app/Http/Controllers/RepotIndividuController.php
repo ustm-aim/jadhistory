@@ -27,9 +27,7 @@ class RepotIndividuController extends Controller
 
         if ($searchKakitanganInput) {
             // Get kakitangan based on searchKakitanganInput
-            $kakitangans = Kakitangan::where('idKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')
-                ->orWhere('namaKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')
-                ->get();
+            $kakitangans = Kakitangan::where('idKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')->get();
 
             if ($kakitangans) {
                 // Kakitangan information
