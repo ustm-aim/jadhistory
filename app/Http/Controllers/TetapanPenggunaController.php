@@ -37,7 +37,7 @@ class TetapanPenggunaController extends Controller
 
             return response()->json([
                 'user' => $user,
-                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' Berjaya dibenarkan.'
+                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' berjaya dibenarkan.'
             ], 200);
         } else {
             return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
@@ -55,7 +55,7 @@ class TetapanPenggunaController extends Controller
 
         if ($user) {
             return response()->json([
-                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' Berjaya ditolak.',
+                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' berjaya ditolak.',
                 'user' => User::destroy(($userId))
             ], 200);
         } else {
@@ -89,9 +89,9 @@ class TetapanPenggunaController extends Controller
 
         if ($currentRole === $request->perananId) {
             $roleName = $user->peranan->namaPeranan;
-            
+
             return response()->json([
-                'error' => 'Tidak Dapat Mengemaskini Pengguna Ini. Pengguna Merupakan ' . $roleName
+                'error' => 'Tidak dapat mengemaskini pengguna ini. Mereka merupakan ' . $roleName
             ], 400);
         } else {
             if ($request->perananId === 1) {
@@ -116,7 +116,7 @@ class TetapanPenggunaController extends Controller
 
             return response()->json([
                 'user' => $user,
-                'success' => 'Tahap Pengguna ' . $user->idAuditor . ' Berjaya Dikemaskini.'
+                'success' => 'Tahap pengguna ' . $user->idAuditor . ' berjaya dikemaskini.'
             ], 200);
         }
     }
@@ -137,7 +137,7 @@ class TetapanPenggunaController extends Controller
 
             return response()->json([
                 'user' => $user,
-                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' Berjaya dibenarkan.'
+                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' berjaya dibenarkan.'
             ], 200);
         } else {
             return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
@@ -160,7 +160,7 @@ class TetapanPenggunaController extends Controller
 
             return response()->json([
                 'user' => $user,
-                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' Berjaya disekat.'
+                'success' => 'Akses untuk pengguna ' . $user->idAuditor . ' berjaya disekat.'
             ], 200);
         } else {
             return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
