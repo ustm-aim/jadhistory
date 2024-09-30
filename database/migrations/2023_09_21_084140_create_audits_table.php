@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -23,7 +22,7 @@ return new class extends Migration
             $table->foreignId('skopSemakanId')->constrained('skop_semakans', 'id')->onDelete('cascade');
             $table->foreignId('skopKriteriaId')->constrained('skop_kriterias', 'id')->onDelete('cascade');
             $table->foreignId('kriteriaKetidakpatuhanId')->constrained('kriteria_ketidakpatuhans', 'id')->onDelete('cascade');
-            $table->enum('tahapRisikoAudit', ['PENIPUAN', 'SERAH DOKUMEN', 'BIASA']);
+            $table->enum('tahapRisikoAudit', ['TINGGI', 'SEDERHANA', 'RENDAH']);
             $table->date('tarikhAudit');
             $table->string('catatanAudit')->nullable();
             $table->string('jawatanKakitangan');
