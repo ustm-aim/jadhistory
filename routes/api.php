@@ -37,17 +37,17 @@ Route::prefix('auth')->group(function () {
     Route::post('/sign-in', [AuthController::class, 'login']);
     Route::post('/sign-up', [AuthController::class, 'register']);
     Route::post('/sign-out', [AuthController::class, 'logout'])
-        ->middleware('auth:sanctum');
+        ->middleware(['auth:sanctum']);
     // Forgot Password
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 });
 
-Route::group(['middleware' => ['auth:sanctum']], function () {
+Route::middleware(['auth:sanctum', 'checkRole:1,2'])->group(function () {
     // Get information about currentauthenticated user
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
-    
+
     // Get peranan
     Route::get('/get-peranan', [PerananController::class, 'getPeranan']);
 
@@ -65,22 +65,6 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     // Laporan
     Route::prefix('laporan')->group(function () {
         Route::get('/repot-individu', [LaporanController::class, 'index']);
-    });
-
-    // Tetapan Pengguna
-    Route::prefix('tetapan-pengguna')->group(function () {
-        Route::middleware(['auth:sanctum', 'checkRole:2'])->group(function () {
-            // Permohonan Akses
-            Route::get('/tetapan-akses-pengguna/permohonan-akses', [TetapanPenggunaController::class, 'indexPermohonanAkses']);
-            Route::put('/permohonan-akses/benar-akses/{userId}', [TetapanPenggunaController::class, 'giveAccess']);
-            Route::put('/permohonan-akses/tolak-akses/{userId}', [TetapanPenggunaController::class, 'rejectAccess']);
-
-            // Senarai Pengguna
-            Route::get('/tetapan-akses-pengguna/senarai-pengguna', [TetapanPenggunaController::class, 'indexSenaraiPengguna']);
-            Route::put('/senarai-pengguna/peranan/{userId}', [TetapanPenggunaController::class, 'updateUserLevel']);
-            Route::put('/senarai-pengguna/benar-akses/{userId}', [TetapanPenggunaController::class, 'allowAccess']);
-            Route::put('/senarai-pengguna/sekat-akses/{userId}', [TetapanPenggunaController::class, 'blockAccess']);
-        });
     });
 
     // Tetapan Kriteria
@@ -173,7 +157,6 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     });
 
     // Populate data - Choose data from option
-    
     Route::prefix('option')->group(function () {
         Route::get('/get-wilayah', [WilayahController::class, 'getWilayah']);
         Route::get('/get-cawangan', [CawanganController::class, 'getCawangan']);
@@ -187,5 +170,21 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::get('/get-skop-kriteria', [SkopKriteriaController::class, 'getSkopKriteria']);
         Route::get('/get-aktiviti-semakan', [AktivitiSemakanController::class, 'getAktivitiSemakan']);
         Route::get('/get-kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'getKriteriaKetidakpatuhan']);
+    });
+});
+
+// Tetapan Pengguna
+Route::prefix('tetapan-pengguna')->group(function () {
+    Route::middleware(['auth:sanctum', 'checkRole:2'])->group(function () {
+        // Permohonan Akses
+        Route::get('/tetapan-akses-pengguna/permohonan-akses', [TetapanPenggunaController::class, 'indexPermohonanAkses']);
+        Route::put('/permohonan-akses/benar-akses/{userId}', [TetapanPenggunaController::class, 'giveAccess']);
+        Route::put('/permohonan-akses/tolak-akses/{userId}', [TetapanPenggunaController::class, 'rejectAccess']);
+
+        // Senarai Pengguna
+        Route::get('/tetapan-akses-pengguna/senarai-pengguna', [TetapanPenggunaController::class, 'indexSenaraiPengguna']);
+        Route::put('/senarai-pengguna/peranan/{userId}', [TetapanPenggunaController::class, 'updateUserLevel']);
+        Route::put('/senarai-pengguna/benar-akses/{userId}', [TetapanPenggunaController::class, 'allowAccess']);
+        Route::put('/senarai-pengguna/sekat-akses/{userId}', [TetapanPenggunaController::class, 'blockAccess']);
     });
 });

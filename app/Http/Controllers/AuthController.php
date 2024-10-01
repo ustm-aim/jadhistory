@@ -24,19 +24,26 @@ class AuthController extends Controller
             ->first();
 
         if ($user && Hash::check($credentials['kataLaluanAuditor'], $user->kataLaluanAuditor)) {
-            $token = $user->createToken('StaffAIMToken:' . $credentials['idAuditor']);
-
             $role = $user->peranan->id;
 
-            return response()->json([
-                'user' => $user,
-                'role' => $role,
-                'token' => $token->plainTextToken,
-                'message' => 'Berjaya log masuk'
-            ], 200);
+            if ($role === 3) {
+                return response()->json([
+                    'error' => 'Log masuk gagal. Sila tunggu permohonan akses diberi oleh admin'
+                ], 401);
+            }
+            else {
+                $token = $user->createToken('StaffAIMToken:' . $credentials['idAuditor']);
+
+                return response()->json([
+                    'user' => $user,
+                    'role' => $role,
+                    'token' => $token->plainTextToken,
+                    'message' => 'Berjaya log masuk'
+                ], 200);
+            }
         } else {
             return response()->json([
-                'error' => 'Tiada maklumat kakitangan ditemui atau kata laluan tidak sah.'
+                'error' => 'Tiada maklumat kakitangan ditemui atau kata laluan tidak sah'
             ], 401);
         }
     }
@@ -68,7 +75,7 @@ class AuthController extends Controller
             'emelAuditor' => $request->emelAuditor,
             'kataLaluanAuditor' => Hash::make($request->kataLaluanAuditor),
             'statusAuditor' => 'Tangguh',
-            'perananId' => '1',
+            'perananId' => '0',
         ]);
 
         $role = $user->peranan->id;

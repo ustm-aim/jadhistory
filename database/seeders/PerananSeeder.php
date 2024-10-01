@@ -16,5 +16,7 @@ class PerananSeeder extends Seeder
         Peranan::create(['namaPeranan' => 'Pengguna']);
         
         Peranan::create(['namaPeranan' => 'Admin']);
+
+        Peranan::create(['namaPeranan' => 'Pemohon']);
     }
 }
