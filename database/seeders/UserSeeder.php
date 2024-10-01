@@ -33,15 +33,6 @@ class UserSeeder extends Seeder
         ]);
 
         User::create([
-            'idAuditor' => '03790',
-            'namaAuditor' => 'Nurul Farihaa binti Zainol',
-            'emelAuditor' => 'farihaa@aim.gov.my',
-            'kataLaluanAuditor' => Hash::make('$uperUser03790'),
-            'statusAuditor' => 'BENAR',
-            'perananId' => '2'
-        ]);
-
-        User::create([
             'idAuditor' => '00778',
             'namaAuditor' => 'Sharizul Fardli bin Md Ali',
             'emelAuditor' => 'sharizul@aim.gov.my',
