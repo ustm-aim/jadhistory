@@ -33,6 +33,7 @@ class TetapanPenggunaController extends Controller
         if ($user) {
             // Update user status to 'BENAR'
             $user->statusAuditor = 'BENAR';
+            $user->perananId = 1;
             $user->save();
 
             return response()->json([
