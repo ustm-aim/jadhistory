@@ -12,7 +12,7 @@ class LaporanController extends Controller
      */
     public function index()
     {
-        $audits = Audit::withTrashed(
+        $audits = Audit::with(
             'kakitangan',
             'wilayah',
             'cawangan',
