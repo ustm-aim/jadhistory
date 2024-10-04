@@ -12,19 +12,41 @@ class LaporanController extends Controller
      */
     public function index()
     {
-        $audits = Audit::with(
-            'kakitangan',
-            'wilayah',
-            'cawangan',
-            'bahagian',
-            'jabatan',
-            'unit',
-            'jenisAudit',
-            'skopSemakan',
-            'skopKriteria',
-            'aktivitiSemakan',
-            'kriteriaKetidakpatuhan'
-        )
+        $audits = Audit::with([
+            'kakitangan' => function ($query) {
+                $query->withTrashed();
+            },
+            'wilayah' => function ($query) {
+                $query->withTrashed();
+            },
+            'cawangan' => function ($query) {
+                $query->withTrashed();
+            },
+            'bahagian' => function ($query) {
+                $query->withTrashed();
+            },
+            'jabatan' => function ($query) {
+                $query->withTrashed();
+            },
+            'unit' => function ($query) {
+                $query->withTrashed();
+            },
+            'jenisAudit' => function ($query) {
+                $query->withTrashed();
+            },
+            'skopSemakan' => function ($query) {
+                $query->withTrashed();
+            },
+            'skopKriteria' => function ($query) {
+                $query->withTrashed();
+            },
+            'aktivitiSemakan' => function ($query) {
+                $query->withTrashed();
+            },
+            'kriteriaKetidakpatuhan' => function ($query) {
+                $query->withTrashed();
+            }
+        ])
         ->get();
 
         return response()->json($audits, 200);

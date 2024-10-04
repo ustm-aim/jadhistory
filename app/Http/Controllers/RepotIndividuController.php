@@ -36,17 +36,39 @@ class RepotIndividuController extends Controller
                 // Audit data for kakitangan
                 $senaraiKetidakpatuhanKakitangan = $kakitangan->audits()
                     ->with([
-                        'kakitangan:id,namaKakitangan',
-                        'wilayah:id,namaWilayah',
-                        'cawangan:id,namaCawangan',
-                        'bahagian:id,namaBahagian',
-                        'jabatan:id,namaJabatan',
-                        'unit:id,namaUnit',
-                        'jenisAudit:id,namaJenisAudit',
-                        'skopSemakan:id,namaSkopSemakan',
-                        'skopKriteria:id,namaSkopKriteria',
-                        'aktivitiSemakan:id,namaAktivitiSemakan',
-                        'kriteriaKetidakpatuhan:id,namaKriteriaKetidakpatuhan'
+                        'kakitangan' => function ($query) {
+                            $query->withTrashed();
+                        },
+                        'wilayah' => function ($query) {
+                            $query->withTrashed();
+                        },
+                        'cawangan' => function ($query) {
+                            $query->withTrashed();
+                        },
+                        'bahagian' => function ($query) {
+                            $query->withTrashed();
+                        },
+                        'jabatan' => function ($query) {
+                            $query->withTrashed();
+                        },
+                        'unit' => function ($query) {
+                            $query->withTrashed();
+                        },
+                        'jenisAudit' => function ($query) {
+                            $query->withTrashed();
+                        },
+                        'skopSemakan' => function ($query) {
+                            $query->withTrashed();
+                        },
+                        'skopKriteria' => function ($query) {
+                            $query->withTrashed();
+                        },
+                        'aktivitiSemakan' => function ($query) {
+                            $query->withTrashed();
+                        },
+                        'kriteriaKetidakpatuhan' => function ($query) {
+                            $query->withTrashed();
+                        }
                     ])->get();
 
                 return response()->json([
