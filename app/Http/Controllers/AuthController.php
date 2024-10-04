@@ -80,7 +80,7 @@ class AuthController extends Controller
             'emelAuditor' => $request->emelAuditor,
             'kataLaluanAuditor' => Hash::make($request->kataLaluanAuditor),
             'statusAuditor' => 'Tangguh',
-            'perananId' => '0',
+            'perananId' => '3',
         ]);
 
         $role = $user->peranan->id;
