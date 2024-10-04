@@ -34,7 +34,8 @@ use App\Http\Controllers\UnitController;
 
 // Authentication
 Route::prefix('auth')->group(function () {
-    Route::post('/sign-in', [AuthController::class, 'login']);
+    Route::post('/sign-in', [AuthController::class, 'login'])
+        ->middleware(['checkAuditorStatus']);
     Route::post('/sign-up', [AuthController::class, 'register']);
     Route::post('/sign-out', [AuthController::class, 'logout'])
         ->middleware(['auth:sanctum']);
@@ -42,7 +43,7 @@ Route::prefix('auth')->group(function () {
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 });
 
-Route::middleware(['auth:sanctum', 'checkRole:1,2'])->group(function () {
+Route::middleware(['auth:sanctum', 'checkRole:1,2', 'checkAuditorStatus'])->group(function () {
     // Get information about currentauthenticated user
     Route::get('/user', function (Request $request) {
         return $request->user();
@@ -173,9 +174,9 @@ Route::middleware(['auth:sanctum', 'checkRole:1,2'])->group(function () {
     });
 });
 
-// Tetapan Pengguna
-Route::prefix('tetapan-pengguna')->group(function () {
-    Route::middleware(['auth:sanctum', 'checkRole:2'])->group(function () {
+Route::middleware(['auth:sanctum', 'checkRole:2', 'checkAuditorStatus'])->group(function () {
+    // Tetapan Pengguna
+    Route::prefix('tetapan-pengguna')->group(function () {
         // Permohonan Akses
         Route::get('/tetapan-akses-pengguna/permohonan-akses', [TetapanPenggunaController::class, 'indexPermohonanAkses']);
         Route::put('/permohonan-akses/benar-akses/{userId}', [TetapanPenggunaController::class, 'giveAccess']);

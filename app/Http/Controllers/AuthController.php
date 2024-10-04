@@ -29,18 +29,23 @@ class AuthController extends Controller
             if ($role === 3) {
                 return response()->json([
                     'error' => 'Log masuk gagal. Sila tunggu permohonan akses diberi oleh admin'
-                ], 401);
+                ], 403);
             }
-            else {
-                $token = $user->createToken('StaffAIMToken:' . $credentials['idAuditor']);
 
+            if ($user->statusAuditor === 'SEKAT') {
                 return response()->json([
-                    'user' => $user,
-                    'role' => $role,
-                    'token' => $token->plainTextToken,
-                    'message' => 'Berjaya log masuk'
-                ], 200);
+                    'error' => 'Akses ditolak'
+                ], 403);
             }
+
+            $token = $user->createToken('StaffAIMToken:' . $credentials['idAuditor']);
+
+            return response()->json([
+                'user' => $user,
+                'role' => $role,
+                'token' => $token->plainTextToken,
+                'message' => 'Berjaya log masuk'
+            ], 200);
         } else {
             return response()->json([
                 'error' => 'Tiada maklumat kakitangan ditemui atau kata laluan tidak sah'
