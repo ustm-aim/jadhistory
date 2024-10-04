@@ -16,8 +16,8 @@ class CheckAuditorStatus
      */
     public function handle(Request $request, Closure $next): Response
     {
-         // Check if the user is authenticated
-         if (Auth::check()) {
+        // Check if the user is authenticated
+        if (Auth::check()) {
             $user = Auth::user();
 
             // Check if the user's status is 'SEKAT'
