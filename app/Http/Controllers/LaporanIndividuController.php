@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Audit;
 use App\Models\Kakitangan;
 
-class RepotIndividuController extends Controller
+class LaporanIndividuController extends Controller
 {
     /**
      * Display a listing of the resource.

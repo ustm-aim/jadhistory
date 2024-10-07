@@ -6,7 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PerananController;
 use App\Http\Controllers\TetapanProfilController;
 use App\Http\Controllers\AuditController;
-use App\Http\Controllers\RepotIndividuController;
+use App\Http\Controllers\LaporanIndividuController;
 use App\Http\Controllers\LaporanKumulatifController;
 use App\Http\Controllers\TetapanPenggunaController;
 use App\Http\Controllers\KakitanganController;
@@ -54,17 +54,17 @@ Route::middleware(['auth:sanctum', 'checkRole:1,2'])->group(function () {
     // Tetapan Profil Pengguna
     Route::put('/set-kata-laluan', [TetapanProfilController::class, 'resetPassword']);
 
-    // Repot Individu
-    Route::prefix('repot-individu')->group(function () {
-        Route::post('/carian-repot-individu', [RepotIndividuController::class, 'search']);
-        Route::post('/ketidakpatuhan-kakitangan', [RepotIndividuController::class, 'store']);
-        Route::put('/ketidakpatuhan-kakitangan/{auditId}', [RepotIndividuController::class, 'update']);
-        Route::delete('/ketidakpatuhan-kakitangan/{auditId}', [RepotIndividuController::class, 'destroy']);
+    // Laporan Individu
+    Route::prefix('laporan-individu')->group(function () {
+        Route::post('/carian-laporan-individu', [LaporanIndividuController::class, 'search']);
+        Route::post('/ketidakpatuhan-kakitangan', [LaporanIndividuController::class, 'store']);
+        Route::put('/ketidakpatuhan-kakitangan/{auditId}', [LaporanIndividuController::class, 'update']);
+        Route::delete('/ketidakpatuhan-kakitangan/{auditId}', [LaporanIndividuController::class, 'destroy']);
     });
 
     // Laporan Kumulatif
     Route::prefix('laporan-kumulatif')->group(function () {
-        Route::get('/repot-individu', [LaporanKumulatifController::class, 'index']);
+        Route::get('/laporan-individu', [LaporanKumulatifController::class, 'index']);
     });
 
     // Tetapan Kriteria
