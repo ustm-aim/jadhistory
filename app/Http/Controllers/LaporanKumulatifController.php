@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Audit;
 
-class LaporanController extends Controller
+class LaporanKumulatifController extends Controller
 {
     /**
-     * Display list of laporan.
+     * Display list of laporan kumulatif.
      */
     public function index()
     {
@@ -58,24 +58,24 @@ class LaporanController extends Controller
     public function search(Request $request)
     {
         $searchKetidakpatuhanKakitanganInput = $request->all();
-    
+
         // Build the query based on provided input request
         $query = Audit::query();
-    
+
         foreach ($searchKetidakpatuhanKakitanganInput as $key => $value) {
             if ($value !== null && $value !== '') {
                 $query->where($key, '=', $value);
             }
         }
-    
+
         // Get the audits based on the provided search filter
         $audits = $query->paginate(10);
-    
+
         // Check if there are any matching records
         if ($audits->isEmpty()) {
             return response()->json(['error' => 'Tiada rekod laporan ketidakpatuhan ditemui'], 400);
         }
-    
+
         return response()->json($audits);
     }
 

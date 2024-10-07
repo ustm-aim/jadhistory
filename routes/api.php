@@ -7,7 +7,7 @@ use App\Http\Controllers\PerananController;
 use App\Http\Controllers\TetapanProfilController;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\RepotIndividuController;
-use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\LaporanKumulatifController;
 use App\Http\Controllers\TetapanPenggunaController;
 use App\Http\Controllers\KakitanganController;
 use App\Http\Controllers\JenisAuditController;
@@ -62,9 +62,9 @@ Route::middleware(['auth:sanctum', 'checkRole:1,2'])->group(function () {
         Route::delete('/ketidakpatuhan-kakitangan/{auditId}', [RepotIndividuController::class, 'destroy']);
     });
 
-    // Laporan
-    Route::prefix('laporan')->group(function () {
-        Route::get('/repot-individu', [LaporanController::class, 'index']);
+    // Laporan Kumulatif
+    Route::prefix('laporan-kumulatif')->group(function () {
+        Route::get('/repot-individu', [LaporanKumulatifController::class, 'index']);
     });
 
     // Tetapan Kriteria
