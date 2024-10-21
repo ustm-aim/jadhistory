@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 
 class AuthController extends Controller
 {
@@ -91,6 +92,78 @@ class AuthController extends Controller
             'message' => 'Permohonan akaun diterima'
         ], 200);
     }
+
+    /**
+     * Forgot password for existing user.
+     */
+    public function forgotPassword(Request $request) {
+        $request->validate([
+            'emelAuditor' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+            ],
+        ]);
+    
+        // Check if the email exists
+        $user = User::where('emelAuditor', $request->emelAuditor)->first();
+    
+        if (!$user) {
+            return response()->json([
+                'error' => 'Emel auditor tidak ditemui.'
+            ], 404);
+        }
+    
+        $resetLinkStatus = Password::sendResetLink(
+            $request->only('emelAuditor')
+        );
+    
+        if ($resetLinkStatus === Password::RESET_LINK_SENT) {
+            return response()->json([
+                'message' => 'Pautan tetapan semula kata laluan telah dihantar.'
+            ], 200);
+        }
+    
+        // Add debugging info
+        return response()->json([
+            'error'=> 'Tidak dapat menghantar pautan tetapan semula kata laluan. Status: ' . $resetLinkStatus
+        ], 400);
+    }
+    
+
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'emelAuditor' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+            ],
+            'kataLaluanAuditor' => $this->passwordRules(),
+            'token' => 'required|string',
+        ]);
+
+        $status = Password::reset(
+            $request->only('emelAuditor', 'kataLaluanAuditor', 'kataLaluanAuditor_confirmation', 'token'),
+            function ($user, $password) {
+                $user->password = Hash::make($password);;
+                $user->save();
+            }
+        );
+
+        if ($status === Password::PASSWORD_RESET) {
+            return response()->json([
+                'message' => 'Kata laluan telah berjaya ditetapkan semula.'
+            ], 200);
+        }
+
+        return response()->json([
+            'error' => 'Tidak dapat menetapkan semula kata laluan.'
+        ], 400);
+    }
+
 
     protected function passwordRules() {
         return [

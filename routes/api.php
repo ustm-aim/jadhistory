@@ -20,6 +20,7 @@ use App\Http\Controllers\CawanganController;
 use App\Http\Controllers\BahagianController;
 use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\EmailController;
 
 /*
 |--------------------------------------------------------------------------
@@ -32,6 +33,9 @@ use App\Http\Controllers\UnitController;
 |
 */
 
+
+Route::post('/send-test-email', [EmailController::class, 'sendTestEmail']);
+
 // Authentication
 Route::prefix('auth')->group(function () {
     Route::post('/sign-in', [AuthController::class, 'login'])
@@ -39,8 +43,10 @@ Route::prefix('auth')->group(function () {
     Route::post('/sign-up', [AuthController::class, 'register']);
     Route::post('/sign-out', [AuthController::class, 'logout'])
         ->middleware(['auth:sanctum']);
+
     // Forgot Password
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 
 // Privilege to role 1 & 2
