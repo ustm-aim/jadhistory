@@ -6,8 +6,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PerananController;
 use App\Http\Controllers\TetapanProfilController;
 use App\Http\Controllers\AuditController;
-use App\Http\Controllers\RepotIndividuController;
-use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\LaporanIndividuController;
+use App\Http\Controllers\LaporanKumulatifController;
 use App\Http\Controllers\TetapanPenggunaController;
 use App\Http\Controllers\KakitanganController;
 use App\Http\Controllers\JenisAuditController;
@@ -56,50 +56,17 @@ Route::middleware(['auth:sanctum', 'checkRole:1,2', 'checkAuditorStatus'])->grou
     // Tetapan Profil Pengguna
     Route::put('/set-kata-laluan', [TetapanProfilController::class, 'resetPassword']);
 
-    // Repot Individu
-    Route::prefix('repot-individu')->group(function () {
-        Route::post('/carian-repot-individu', [RepotIndividuController::class, 'search']);
-        Route::post('/ketidakpatuhan-kakitangan', [RepotIndividuController::class, 'store']);
-        Route::put('/ketidakpatuhan-kakitangan/{auditId}', [RepotIndividuController::class, 'update']);
-        Route::delete('/ketidakpatuhan-kakitangan/{auditId}', [RepotIndividuController::class, 'destroy']);
+    // Laporan Individu
+    Route::prefix('laporan-individu')->group(function () {
+        Route::post('/carian-laporan-individu', [LaporanIndividuController::class, 'search']);
+        Route::post('/ketidakpatuhan-kakitangan', [LaporanIndividuController::class, 'store']);
+        Route::put('/ketidakpatuhan-kakitangan/{auditId}', [LaporanIndividuController::class, 'update']);
+        Route::delete('/ketidakpatuhan-kakitangan/{auditId}', [LaporanIndividuController::class, 'destroy']);
     });
 
-    // Laporan
-    Route::prefix('laporan')->group(function () {
-        Route::get('/repot-individu', [LaporanController::class, 'index']);
-    });
-
-    // Populate data - Choose data from option
-    Route::prefix('option')->group(function () {
-        Route::get('/get-wilayah', [WilayahController::class, 'getWilayah']);
-        Route::get('/get-cawangan', [CawanganController::class, 'getCawangan']);
-
-        Route::get('/get-bahagian', [BahagianController::class, 'getBahagian']);
-        Route::get('/get-jabatan', [JabatanController::class, 'getJabatan']);
-        Route::get('/get-unit', [UnitController::class, 'getUnit']);
-
-        Route::get('/get-jenis-audit', [JenisAuditController::class, 'getJenisAudit']);
-        Route::get('/get-skop-semakan', [SkopSemakanController::class, 'getSkopSemakan']);
-        Route::get('/get-skop-kriteria', [SkopKriteriaController::class, 'getSkopKriteria']);
-        Route::get('/get-aktiviti-semakan', [AktivitiSemakanController::class, 'getAktivitiSemakan']);
-        Route::get('/get-kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'getKriteriaKetidakpatuhan']);
-    });
-});
-
-// Privilege to role 2 only
-Route::middleware(['auth:sanctum', 'checkRole:2', 'checkAuditorStatus'])->group(function () {
-    // Tetapan Pengguna
-    Route::prefix('tetapan-pengguna')->group(function () {
-        // Permohonan Akses
-        Route::get('/tetapan-akses-pengguna/permohonan-akses', [TetapanPenggunaController::class, 'indexPermohonanAkses']);
-        Route::put('/permohonan-akses/benar-akses/{userId}', [TetapanPenggunaController::class, 'giveAccess']);
-        Route::put('/permohonan-akses/tolak-akses/{userId}', [TetapanPenggunaController::class, 'rejectAccess']);
-
-        // Senarai Pengguna
-        Route::get('/tetapan-akses-pengguna/senarai-pengguna', [TetapanPenggunaController::class, 'indexSenaraiPengguna']);
-        Route::put('/senarai-pengguna/peranan/{userId}', [TetapanPenggunaController::class, 'updateUserLevel']);
-        Route::put('/senarai-pengguna/benar-akses/{userId}', [TetapanPenggunaController::class, 'allowAccess']);
-        Route::put('/senarai-pengguna/sekat-akses/{userId}', [TetapanPenggunaController::class, 'blockAccess']);
+    // Laporan Kumulatif
+    Route::prefix('laporan-kumulatif')->group(function () {
+        Route::get('/laporan-individu', [LaporanKumulatifController::class, 'index']);
     });
 
     // Tetapan Kriteria
@@ -189,5 +156,37 @@ Route::middleware(['auth:sanctum', 'checkRole:2', 'checkAuditorStatus'])->group(
         Route::put('/unit/{unitId}', [UnitController::class, 'update']);
         Route::delete('/unit/{unitId}', [UnitController::class, 'destroy']);
         Route::get('/unit/display-unit', [UnitController::class, 'getUnit']); // Display wilayah data to the front end
+    });
+
+    // Populate data - Choose data from option
+    Route::prefix('option')->group(function () {
+        Route::get('/get-wilayah', [WilayahController::class, 'getWilayah']);
+        Route::get('/get-cawangan', [CawanganController::class, 'getCawangan']);
+
+        Route::get('/get-bahagian', [BahagianController::class, 'getBahagian']);
+        Route::get('/get-jabatan', [JabatanController::class, 'getJabatan']);
+        Route::get('/get-unit', [UnitController::class, 'getUnit']);
+
+        Route::get('/get-jenis-audit', [JenisAuditController::class, 'getJenisAudit']);
+        Route::get('/get-skop-semakan', [SkopSemakanController::class, 'getSkopSemakan']);
+        Route::get('/get-skop-kriteria', [SkopKriteriaController::class, 'getSkopKriteria']);
+        Route::get('/get-aktiviti-semakan', [AktivitiSemakanController::class, 'getAktivitiSemakan']);
+        Route::get('/get-kriteria-ketidakpatuhan', [KriteriaKetidakpatuhanController::class, 'getKriteriaKetidakpatuhan']);
+    });
+});
+
+// Tetapan Pengguna
+Route::prefix('tetapan-pengguna')->group(function () {
+    Route::middleware(['auth:sanctum', 'checkRole:2'])->group(function () {
+        // Permohonan Akses
+        Route::get('/tetapan-akses-pengguna/permohonan-akses', [TetapanPenggunaController::class, 'indexPermohonanAkses']);
+        Route::put('/permohonan-akses/benar-akses/{userId}', [TetapanPenggunaController::class, 'giveAccess']);
+        Route::put('/permohonan-akses/tolak-akses/{userId}', [TetapanPenggunaController::class, 'rejectAccess']);
+
+        // Senarai Pengguna
+        Route::get('/tetapan-akses-pengguna/senarai-pengguna', [TetapanPenggunaController::class, 'indexSenaraiPengguna']);
+        Route::put('/senarai-pengguna/peranan/{userId}', [TetapanPenggunaController::class, 'updateUserLevel']);
+        Route::put('/senarai-pengguna/benar-akses/{userId}', [TetapanPenggunaController::class, 'allowAccess']);
+        Route::put('/senarai-pengguna/sekat-akses/{userId}', [TetapanPenggunaController::class, 'blockAccess']);
     });
 });
