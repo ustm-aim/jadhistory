@@ -33,9 +33,6 @@ use App\Http\Controllers\EmailController;
 |
 */
 
-
-Route::post('/send-test-email', [EmailController::class, 'sendTestEmail']);
-
 // Authentication
 Route::prefix('auth')->group(function () {
     Route::post('/sign-in', [AuthController::class, 'login'])
@@ -46,7 +43,8 @@ Route::prefix('auth')->group(function () {
 
     // Forgot Password
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
-    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+    Route::post('/verify-reset-code', [AuthController::class, 'verifyResetCode']);
+    Route::post('/forgot-password-reset', [AuthController::class, 'forgotPasswordReset']);
 });
 
 // Privilege to role 1 & 2
