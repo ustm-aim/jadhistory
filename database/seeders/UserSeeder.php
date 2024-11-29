@@ -16,7 +16,7 @@ class UserSeeder extends Seeder
     {
         User::create([
             'idAuditor' => 'C0120',
-            'namaAuditor' => 'Nur Aina Balqis binti Mohamad Rosidek',
+            'namaAuditor' => 'NUR AINA BALQIS BINTI MOHAMAD ROSIDEK',
             'emelAuditor' => 'ainabalqis@aim.gov.my',
             'kataLaluanAuditor' => Hash::make('$uperUser0120'),
             'statusAuditor' => 'BENAR',
@@ -25,7 +25,7 @@ class UserSeeder extends Seeder
 
         User::create([
             'idAuditor' => 'C0117',
-            'namaAuditor' => 'Nur Azlin Liana binti Mohd Adlan',
+            'namaAuditor' => 'NUR AZLIN LIANA BINTI MOHD ADLAN',
             'emelAuditor' => 'azlinliana@aim.gov.my',
             'kataLaluanAuditor' => Hash::make('$uperUser0117'),
             'statusAuditor' => 'BENAR',
@@ -34,9 +34,18 @@ class UserSeeder extends Seeder
 
         User::create([
             'idAuditor' => '00778',
-            'namaAuditor' => 'Sharizul Fardli bin Md Ali',
+            'namaAuditor' => 'SHARIZUL FARDLI BIN MD ALI',
             'emelAuditor' => 'sharizul@aim.gov.my',
             'kataLaluanAuditor' => Hash::make('$uperUser00778'),
+            'statusAuditor' => 'BENAR',
+            'perananId' => '2'
+        ]);
+
+        User::create([
+            'idAuditor' => '246',
+            'namaAuditor' => 'JAD ADMIN',
+            'emelAuditor' => 'admin.jad@aim.gov.my',
+            'kataLaluanAuditor' => Hash::make('JadAdmin246$'),
             'statusAuditor' => 'BENAR',
             'perananId' => '2'
         ]);

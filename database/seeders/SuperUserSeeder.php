@@ -18,5 +18,7 @@ class SuperUserSeeder extends Seeder
         SuperUser::create(['userId' => '2']);
 
         SuperUser::create(['userId' => '3']);
+
+        SuperUser::create(['userId' => '4']);
     }
 }
