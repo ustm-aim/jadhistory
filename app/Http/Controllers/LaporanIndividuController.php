@@ -111,6 +111,29 @@ class LaporanIndividuController extends Controller
             'catatanAudit' => ['nullable', 'string', 'max:255'],
         ]);
 
+        $exists = Audit::where([
+            'kakitanganId' => $request->kakitanganId,
+            'wilayahId' => $request->wilayahId,
+            'cawanganId' => $request->cawanganId,
+            'jawatanKakitangan' => strtoupper($request->jawatanKakitangan),
+            'bahagianId' => $request->bahagianId,
+            'jabatanId' => $request->jabatanId,
+            'unitId' => $request->unitId,
+            'tarikhAudit' => $request->tarikhAudit,
+            'jenisAuditId' => $request->jenisAuditId,
+            'skopSemakanId' => $request->skopSemakanId,
+            'skopKriteriaId' => $request->skopKriteriaId,
+            'aktivitiSemakanId' => $request->aktivitiSemakanId,
+            'kriteriaKetidakpatuhanId' => $request->kriteriaKetidakpatuhanId,
+            'tahapRisikoAudit' => $request->tahapRisikoAudit,
+            'kesalahanBerulang' => $request->kesalahanBerulang,
+            'catatanAudit' => $request->catatanAudit ? strtoupper($request->catatanAudit) : null,
+        ])->exists();
+
+        if ($exists) {
+            return response()->json(['error' => 'Ketidakpatuhan kakitangan ini sudah wujud.'], 422);
+        }
+
         $audits = Audit::create([
             'kakitanganId' => $request->kakitanganId,
             'wilayahId' => $request->wilayahId,
@@ -202,12 +225,20 @@ class LaporanIndividuController extends Controller
                 'kriteriaKetidakpatuhanId' => $audit->kriteriaKetidakpatuhanId,
                 'tahapRisikoAudit' => $audit->tahapRisikoAudit,
                 'catatanAudit' => $audit->catatanAudit,
-                'kesalahanBerulang' =>$audit->kesalahanBerulang,
+                'kesalahanBerulang' => $audit->kesalahanBerulang,
             ];
 
             // Check for no changes
             if (empty(array_diff_assoc($requestData, $currentData))) {
                 return response()->json(['error' => 'Tiada medan input dikemaskini.'], 400);
+            }
+
+            $duplicate = Audit::where($requestData)
+                ->where('id', '<>', $auditId) // Exclude the current record
+                ->exists();
+
+            if ($duplicate) {
+                return response()->json(['error' => 'Rekod ketidakpatuhan kakitangan yang sama telah wujud.'], 422);
             }
 
             // Update audit with new data
@@ -226,10 +257,9 @@ class LaporanIndividuController extends Controller
     {
         $audit = Audit::find($auditId);
 
-        if($audit) {
+        if ($audit) {
             return response()->json(['success' => 'Maklumat ketidakpatuhan kakitangan berjaya dipadam', Audit::destroy(($auditId))], 200);
-        }
-        else {
+        } else {
             return response()->json(['error' => 'Maklumat ketidakpatuhan kakitangan tidak ditemui'], 404);
         }
     }
