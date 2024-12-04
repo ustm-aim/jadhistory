@@ -188,5 +188,6 @@ Route::prefix('tetapan-pengguna')->group(function () {
         Route::put('/senarai-pengguna/peranan/{userId}', [TetapanPenggunaController::class, 'updateUserLevel']);
         Route::put('/senarai-pengguna/benar-akses/{userId}', [TetapanPenggunaController::class, 'allowAccess']);
         Route::put('/senarai-pengguna/sekat-akses/{userId}', [TetapanPenggunaController::class, 'blockAccess']);
+        Route::delete('/senarai-pengguna/{userId}', [TetapanPenggunaController::class, 'destroyAccess']);
     });
 });
