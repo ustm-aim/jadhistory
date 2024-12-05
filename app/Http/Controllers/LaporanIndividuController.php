@@ -111,49 +111,52 @@ class LaporanIndividuController extends Controller
             'catatanAudit' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $exists = Audit::where([
-            'kakitanganId' => $request->kakitanganId,
-            'wilayahId' => $request->wilayahId,
-            'cawanganId' => $request->cawanganId,
-            'jawatanKakitangan' => strtoupper($request->jawatanKakitangan),
-            'bahagianId' => $request->bahagianId,
-            'jabatanId' => $request->jabatanId,
-            'unitId' => $request->unitId,
-            'tarikhAudit' => $request->tarikhAudit,
-            'jenisAuditId' => $request->jenisAuditId,
-            'skopSemakanId' => $request->skopSemakanId,
-            'skopKriteriaId' => $request->skopKriteriaId,
-            'aktivitiSemakanId' => $request->aktivitiSemakanId,
-            'kriteriaKetidakpatuhanId' => $request->kriteriaKetidakpatuhanId,
-            'tahapRisikoAudit' => $request->tahapRisikoAudit,
-            'kesalahanBerulang' => $request->kesalahanBerulang,
-            'catatanAudit' => $request->catatanAudit ? strtoupper($request->catatanAudit) : null,
-        ])->exists();
+        $existingAudits = Audit::where('kakitanganId', $request->kakitanganId)
+            ->where('wilayahId', $request->wilayahId)
+            ->where('cawanganId', $request->cawanganId)
+            ->where('jawatanKakitangan', $request->jawatanKakitangan)
+            ->where('bahagianId', $request->bahagianId)
+            ->where('jabatanId', $request->jabatanId)
+            ->where('unitId', $request->unitId)
+            ->where('tarikhAudit', $request->tarikhAudit)
+            ->where('jenisAuditId', $request->jenisAuditId)
+            ->where('skopSemakanId', $request->skopSemakanId)
+            ->where('skopKriteriaId', $request->skopKriteriaId)
+            ->where('aktivitiSemakanId', $request->aktivitiSemakanId)
+            ->where('kriteriaKetidakpatuhanId', $request->kriteriaKetidakpatuhanId)
+            ->where('tahapRisikoAudit', $request->tahapRisikoAudit)
+            ->where('kesalahanBerulang', $request->kesalahanBerulang)
+            ->where('catatanAudit', $request->catatanAudit)
+            ->exists();
 
-        if ($exists) {
-            return response()->json(['error' => 'Ketidakpatuhan kakitangan ini sudah wujud.'], 422);
-        }
-
-        $audits = Audit::create([
-            'kakitanganId' => $request->kakitanganId,
-            'wilayahId' => $request->wilayahId,
-            'cawanganId' => $request->cawanganId,
-            'jawatanKakitangan' => strtoupper($request->jawatanKakitangan),
-            'bahagianId' => $request->bahagianId,
-            'jabatanId' => $request->jabatanId,
-            'unitId' => $request->unitId,
-            'tarikhAudit' => $request->tarikhAudit,
-            'jenisAuditId' => $request->jenisAuditId,
-            'skopSemakanId' => $request->skopSemakanId,
-            'skopKriteriaId' => $request->skopKriteriaId,
-            'aktivitiSemakanId' => $request->aktivitiSemakanId,
-            'kriteriaKetidakpatuhanId' => $request->kriteriaKetidakpatuhanId,
-            'tahapRisikoAudit' => $request->tahapRisikoAudit,
-            'kesalahanBerulang' => $request->kesalahanBerulang,
-            'catatanAudit' => $request->catatanAudit ? strtoupper($request->catatanAudit) : null, // check whether the field is empty first
-        ]);
-
-        return response()->json(['success' => 'Ketidakpatuhan kakitangan berjaya ditambah', $audits], 200);
+            if ($existingAudits) {
+                return response()->json([
+                    'error' => 'Tidak dapat merekodkan ketidakpatuhan kakitangan ini. Ketidakpatuhan kakitangan telah wujud.'
+                ], 400);
+            } else {
+                $audits = Audit::create([
+                    'kakitanganId' => $request->kakitanganId,
+                    'wilayahId' => $request->wilayahId,
+                    'cawanganId' => $request->cawanganId,
+                    'jawatanKakitangan' => strtoupper($request->jawatanKakitangan),
+                    'bahagianId' => $request->bahagianId,
+                    'jabatanId' => $request->jabatanId,
+                    'unitId' => $request->unitId,
+                    'tarikhAudit' => $request->tarikhAudit,
+                    'jenisAuditId' => $request->jenisAuditId,
+                    'skopSemakanId' => $request->skopSemakanId,
+                    'skopKriteriaId' => $request->skopKriteriaId,
+                    'aktivitiSemakanId' => $request->aktivitiSemakanId,
+                    'kriteriaKetidakpatuhanId' => $request->kriteriaKetidakpatuhanId,
+                    'tahapRisikoAudit' => $request->tahapRisikoAudit,
+                    'kesalahanBerulang' => $request->kesalahanBerulang,
+                ]);
+        
+                return response()->json([
+                    'success' => 'Ketidakpatuhan kakitangan berjaya ditambah', 
+                    $audits
+                ], 200);
+            }
     }
 
     /**
