@@ -184,31 +184,6 @@ class LaporanIndividuController extends Controller
                 'kesalahanBerulang',
             ]);
 
-            // Validate request
-            $request->validate([
-                'wilayahId' => ['required'],
-                'cawanganId' => ['required'],
-                'jawatanKakitangan' => ['required', 'string', 'max:255'],
-                'bahagianId' => ['required'],
-                'jabatanId' => ['required'],
-                'unitId' => ['required'],
-                'tarikhAudit' => ['required', 'date'],
-                'jenisAuditId' => ['required'],
-                'skopSemakanId' => ['required'],
-                'skopKriteriaId' => ['required'],
-                'aktivitiSemakanId' => ['required'],
-                'kriteriaKetidakpatuhanId' => ['required'],
-                'tahapRisikoAudit' => ['required'],
-                'catatanAudit' => ['nullable', 'string', 'max:255'],
-                'kesalahanBerulang' => ['required'],
-            ]);
-
-            // Convert to uppercase
-            $requestData['jawatanKakitangan'] = strtoupper($requestData['jawatanKakitangan']);
-            if (isset($requestData['catatanAudit'])) {
-                $requestData['catatanAudit'] = strtoupper($requestData['catatanAudit']);
-            }
-
             // Current data
             $currentData = [
                 'wilayahId' => $audit->wilayahId,
@@ -228,26 +203,86 @@ class LaporanIndividuController extends Controller
                 'kesalahanBerulang' => $audit->kesalahanBerulang,
             ];
 
-            // Check for no changes
             if (empty(array_diff_assoc($requestData, $currentData))) {
-                return response()->json(['error' => 'Tiada medan input dikemaskini.'], 400);
+                return response()->json([
+                    'error' => 'Tiada medan untuk dikemas kini.'
+                ], 400);
             }
+            else {
+                // Validate request
+                $request->validate([
+                    'wilayahId' => ['required'],
+                    'cawanganId' => ['required'],
+                    'jawatanKakitangan' => ['required', 'string', 'max:255'],
+                    'bahagianId' => ['required'],
+                    'jabatanId' => ['required'],
+                    'unitId' => ['required'],
+                    'tarikhAudit' => ['required', 'date'],
+                    'jenisAuditId' => ['required'],
+                    'skopSemakanId' => ['required'],
+                    'skopKriteriaId' => ['required'],
+                    'aktivitiSemakanId' => ['required'],
+                    'kriteriaKetidakpatuhanId' => ['required'],
+                    'tahapRisikoAudit' => ['required'],
+                    'catatanAudit' => ['nullable', 'string', 'max:255'],
+                    'kesalahanBerulang' => ['required'],
+                ]);
 
-            $duplicate = Audit::where($requestData)
-                ->where('id', '<>', $auditId) // Exclude the current record
-                ->exists();
+                // Check if the updated data matches any other row
+                $existingAudits = Audit::where('kakitanganId', $request->kakitanganId)
+                    ->where('wilayahId', $request->wilayahId)
+                    ->where('cawanganId', $request->cawanganId)
+                    ->where('jawatanKakitangan', $request->jawatanKakitangan)
+                    ->where('bahagianId', $request->bahagianId)
+                    ->where('jabatanId', $request->jabatanId)
+                    ->where('unitId', $request->unitId)
+                    ->where('tarikhAudit', $request->tarikhAudit)
+                    ->where('jenisAuditId', $request->jenisAuditId)
+                    ->where('skopSemakanId', $request->skopSemakanId)
+                    ->where('skopKriteriaId', $request->skopKriteriaId)
+                    ->where('aktivitiSemakanId', $request->aktivitiSemakanId)
+                    ->where('kriteriaKetidakpatuhanId', $request->kriteriaKetidakpatuhanId)
+                    ->where('tahapRisikoAudit', $request->tahapRisikoAudit)
+                    ->where('kesalahanBerulang', $request->kesalahanBerulang)
+                    ->exists();
 
-            if ($duplicate) {
-                return response()->json(['error' => 'Rekod ketidakpatuhan kakitangan yang sama telah wujud.'], 422);
+                if($existingAudits) {
+                    return response()->json([
+                        'error' => 'Tidak dapat merekodkan ketidakpatuhan kakitangan ini. Ketidakpatuhan kakitangan telah wujud.'
+                    ], 400);
+                } else {
+                    // Apply changes and save
+                    $audit->fill([
+                        'kakitanganId' => $request->kakitanganId,
+                        'wilayahId' => $request->wilayahId,
+                        'cawanganId' => $request->cawanganId,
+                        'jawatanKakitangan' => strtoupper($request->jawatanKakitangan),
+                        'bahagianId' => $request->bahagianId,
+                        'jabatanId' => $request->jabatanId,
+                        'unitId' => $request->unitId,
+                        'tarikhAudit' => $request->tarikhAudit,
+                        'jenisAuditId' => $request->jenisAuditId,
+                        'skopSemakanId' => $request->skopSemakanId,
+                        'skopKriteriaId' => $request->skopKriteriaId,
+                        'aktivitiSemakanId' => $request->aktivitiSemakanId,
+                        'kriteriaKetidakpatuhanId' => $request->kriteriaKetidakpatuhanId,
+                        'tahapRisikoAudit' => $request->tahapRisikoAudit,
+                        'kesalahanBerulang' => $request->kesalahanBerulang,
+                        'catatanAudit' => $request->catatanAudit ? strtoupper($request->catatanAudit) : null, // Check whether the field is empty first
+                    ]);
+                    $audit->save();
+
+                    return response()->json([
+                        'success' => 'Ketidakpatuhan kakitangan berjaya dikemaskini.', 
+                        $audit
+                    ], 200);
+                }
             }
-
-            // Update audit with new data
-            $audit->fill($requestData);
-            $audit->save();
-
-            return response()->json(['success' => 'Ketidakpatuhan kakitangan berjaya dikemaskini.', $audit], 200);
+        } else {
+            return response()->json([
+                'error' => 'Ketidakpatuhan kakitangan tidak dijumpai.'
+            ], 404);
         }
-        return response()->json(['error' => 'Audit tidak dijumpai.'], 404);
     }
 
     /**
