@@ -167,4 +167,33 @@ class TetapanPenggunaController extends Controller
             return response()->json(['error' => 'Pengguna tidak ditemui.'], 400);
         }
     }
+
+    /**
+     * Senarai pengguna.
+     * Destroy access to user account.
+     */
+    public function destroyAccess(string $userId) 
+    {
+        $user = User::find($userId);
+
+        if($user) {
+            // Check current user role
+            $currentRole = $user->perananId;
+
+            if ($currentRole === 2) {
+                // Delete current user from super user
+                SuperUser::destroy($userId);
+            }
+
+            return response()->json([
+                'success' => 'Pengguna berjaya dipadam.', 
+                'data' => User::destroy(($userId))
+            ], 200);
+        }
+        else {
+            return response()->json([
+                'error' => 'Pengguna tidak ditemui.'
+            ], 400);
+        }
+    }
 }
