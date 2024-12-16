@@ -7,12 +7,35 @@ use App\Models\SkopKriteria;
 
 class SkopKriteriaController extends Controller
 {
+    public function search(Request $request) {
+
+        $searchSkopKriteriaInput = $request->validate([
+            'skopSemakanId' => ['required'],
+            'namaSkopKriteria' => ['required', 'string', 'max:255'],
+        ]);
+
+        // Get search input request
+       $searchSkopKriteriaInput = $request->skopKriteriaInput;
+
+        if($searchSkopKriteriaInput) {
+            // Get skopKriteriaInput based on searchSkopKriteriaInput
+            $skopKriterias = SkopKriteria::where('skopSemakanId', $request->skopSemakanId)
+                ->where('namaSkopKriteria', 'LIKE', '%' . $request->namaSkopKriteria . '%')
+                ->paginate(10);
+
+            return response()->json(['data' => $skopKriterias]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $skopKriterias = SkopKriteria::paginate(10);
+        $skopKriterias = SkopKriteria::with('skopSemakan')->get();
 
         return response()->json($skopKriterias);
     }
@@ -22,15 +45,27 @@ class SkopKriteriaController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validateData = $request->validate([
+            'skopSemakanId' => ['required'],
             'namaSkopKriteria' => ['required', 'string', 'max:255'],
         ]);
 
-        $skopKriteria = SkopKriteria::create([
-            'namaSkopKriteria' => $request->namaSkopKriteria,
-        ]);
+        $existingSkopKriteria = SkopKriteria::where('skopSemakanId', $request->skopSemakanId)
+        ->where('namaSkopKriteria', strtoupper($request->namaSkopKriteria))
+        ->exists();
 
-        return response()->json(['success' => 'Skop Kriteria Berjaya Ditambah', 'data' => $skopKriteria], 200);
+        if($existingSkopKriteria) {
+            return response()->json(['error' => 'Tidak dapat merekodkan skop kriteria ini. ' . strtoupper($request->namaSkopKriteria) . ' telah wujud.'], 400);
+        } else {
+            $skopKriteria = strtoupper($validateData['namaSkopKriteria']);
+
+            $skopKriteria = SkopKriteria::create([
+                'skopSemakanId' => $request->skopSemakanId,
+                'namaSkopKriteria' => strtoupper($request->namaSkopKriteria),
+            ]);
+        }
+
+        return response()->json(['success' => 'Skop kriteria berjaya ditambah', 'data' => $skopKriteria], 200);
     }
 
     /**
@@ -42,8 +77,9 @@ class SkopKriteriaController extends Controller
 
         if($skopKriteria) {
             // Check changes in request
-            $requestData = $request->only(['namaSkopKriteria']);
+            $requestData = $request->only(['skopSemakanId','namaSkopKriteria']);
             $currentData = [
+                'skopSemakanId' => $skopKriteria->skopSemakanId,
                 'namaSkopKriteria' => $skopKriteria->namaSkopKriteria,
             ];
 
@@ -51,26 +87,33 @@ class SkopKriteriaController extends Controller
                 return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
             }
             else {
-                // Check existing skop kriteria
-                $skopKriteriaExisted = SkopKriteria::where('namaSkopKriteria', $request->namaSkopKriteria)->first();
+                $request->validate([
+                    'skopSemakanId' => ['sometimes','required', 'exists:skop_semakans,id'],
+                    'namaSkopKriteria' => ['sometimes','required', 'string', 'max:255'],
+                ]);
 
-                if($skopKriteriaExisted) {
+                // Check if the updated data matches any other row
+                $existingSkopKriteria = SkopKriteria::where('skopSemakanId', $request->skopSemakanId)
+                ->where('namaSkopKriteria', strtoupper($request->namaSkopKriteria))
+                ->where('id', '!=', $skopKriteria->id)
+                ->first();
+
+                if($existingSkopKriteria) {
                     return response()->json(['error' => 'Tidak dapat merekodkan skop kriteria ini. Skop kriteria ' . strtoupper($request->namaSkopKriteria) . ' telah wujud.'], 400);
                 }
-                else {
-                    $request->validate([
-                        'namaSkopKriteria' => ['required', 'string', 'max:255'],
-                    ]);
 
-                    $skopKriteria->fill($request->only(['namaSkopKriteria']));
-                    $skopKriteria->save();
+                // Apply changes and save
+                $skopKriteria->fill([
+                    'skopSemakanId' => $request -> skopSemakanId,
+                    'namaSkopKriteria' => strtoupper($request -> namaSkopKriteria),
+                ]);
+                $skopKriteria->save();
 
-                    return response()->json(['success' => 'Skop Kriteria berjaya dikemas kini.', 'data' => $skopKriteria], 200);   
-                }
+                return response()->json(['success' => 'Skop kriteria berjaya dikemas kini.', 'data' => $skopKriteria], 200);
             }
         }
         else {
-            return response()->json(['error' => 'Skop Kriteria tidak ditemui.'], 400);   
+            return response()->json(['error' => 'Skop kriteria tidak ditemui.'], 400);
         }
     }
 

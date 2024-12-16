@@ -7,12 +7,43 @@ use App\Models\Cawangan;
 
 class CawanganController extends Controller
 {
+
+    public function search(Request $request) {
+        // Get search input request
+        $searchCawanganInput = $request->cawanganInput;
+        $wilayahId = $request->wilayahId;
+
+        // initialize query builder
+        $query = Cawangan::query();
+
+        // check if cawanganInput is present
+        if($searchCawanganInput) {
+            $query->where('namaCawangan', 'LIKE', '%' . $searchCawanganInput . '%');
+        }
+
+        // check if wilayahId is present
+        if($wilayahId) {
+            $query->where('wilayahId', $wilayahId);
+        }
+
+        // include related wilayah data
+        $query->with('wilayah');
+
+        $cawangans = $query->paginate(10);
+
+        if($cawangans->isNotEmpty()) {
+            return response()->json(['data' => $cawangans]);
+        } else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $cawangans = Cawangan::with('wilayah')->paginate(10);
+        $cawangans = Cawangan::with('wilayah')->get();
 
         return response()->json($cawangans);
     }
@@ -22,17 +53,23 @@ class CawanganController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validateData = $request->validate([
             'wilayahId' => ['required'],
             'namaCawangan' => ['required', 'string', 'max:255'],
         ]);
 
-        $cawangan = Cawangan::create([
-            'wilayahId' => $request->wilayahId,
-            'namaCawangan' => $request->namaCawangan,
-        ]);
+        $existingCawangan = Cawangan::where('namaCawangan', strtoupper($request->namaCawangan))->first();
 
-        return response()->json(['success' => 'Cawangan Berjaya Ditambah', 'data' => $cawangan], 200);
+        if($existingCawangan) {
+            return response()->json(['error' => 'Tidak dapat merekodkan cawangan ini. ' . strtoupper($request->namaCawangan) . ' telah wujud.'], 400);
+        } else {
+            $cawangan = Cawangan::create([
+                'wilayahId' => $request->wilayahId,
+                'namaCawangan' => strtoupper($request->namaCawangan),
+            ]);
+        }
+
+        return response()->json(['success' => 'Cawangan berjaya ditambah', 'data' => $cawangan], 200);
     }
 
     /**
@@ -55,26 +92,32 @@ class CawanganController extends Controller
             }
             else {
                 // Check existing cawangan
-                $cawanganExisted = Cawangan::where('namaCawangan', $request->namaCawangan)->first();
+                $request->validate([
+                    'wilayahId' => ['sometimes','required','exists:wilayahs,id'],
+                    'namaCawangan' => ['sometimes','required', 'string', 'max:255'],
+                ]);
 
-                if($cawanganExisted) {
+                // Check if the updated data matches any other row
+                $existingCawangan = Cawangan::where('id', '!=', $cawanganId)
+                ->where('namaCawangan', $request->namaCawangan)
+                ->first();
+
+                if($existingCawangan) {
                     return response()->json(['error' => 'Tidak dapat merekodkan cawangan ini. Cawangan ' . strtoupper($request->namaCawangan) . ' telah wujud.'], 400);
                 }
-                else {
-                    $request->validate([
-                        'wilayahId' => ['required'],
-                        'namaCawangan' => ['required', 'string', 'max:255'],
-                    ]);
 
-                    $cawangan->fill($request->only(['wilayahId', 'namaCawangan']));
-                    $cawangan->save();
+                // Apply changes and save
+                $cawangan->fill([
+                    'wilayahId' => $request ->wilayahId,
+                    'namaCawangan' => strtoupper($request->namaCawangan),
+                ]);
+                $cawangan->save();
 
-                    return response()->json(['success' => 'Cawangan berjaya dikemas kini.', 'data' => $cawangan], 200);   
-                }
+                return response()->json(['success' => 'Cawangan berjaya dikemas kini.', 'data' => $cawangan], 200);
             }
         }
         else {
-            return response()->json(['error' => 'Cawangan tidak ditemui.'], 400);   
+            return response()->json(['error' => 'Cawangan tidak ditemui.'], 400);
         }
     }
 

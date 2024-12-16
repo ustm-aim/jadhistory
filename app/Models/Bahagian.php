@@ -4,8 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Bahagian extends Model
 {
@@ -15,24 +15,24 @@ class Bahagian extends Model
         'namaBahagian',
     ];
 
-    /**
-    * Get the jabatan for the bahagian.
-    */
+    public static function applyUppercase(array $data)
+    {
+        $data['namaBahagian'] = strtoupper($data['namaBahagian']);
+        return $data;
+    }
+
     public function jabatans(): HasMany
     {
         return $this->hasMany(Jabatan::class);
     }
 
-    /**
-    * Get the unit for the bahagian.
-    */
     public function units(): HasMany
     {
         return $this->hasMany(Unit::class);
     }
 
-    public function kakitangans(): HasMany
+    public function audits(): HasMany
     {
-        return $this->hasMany(Kakitangan::class);
+        return $this->hasMany(Audit::class);
     }
 }

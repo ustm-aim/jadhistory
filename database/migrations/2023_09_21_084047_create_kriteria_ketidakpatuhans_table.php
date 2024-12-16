@@ -13,8 +13,6 @@ return new class extends Migration
     {
         Schema::create('kriteria_ketidakpatuhans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('skopKriteriaId')->constrained('skop_kriterias', 'id');
-            $table->string('kodKriteriaKetidakpatuhan');
             $table->string('namaKriteriaKetidakpatuhan');
             $table->timestamps();
             $table->softDeletes();

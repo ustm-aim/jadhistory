@@ -7,12 +7,32 @@ use App\Models\Jabatan;
 
 class JabatanController extends Controller
 {
+    public function search(Request $request) {
+        // Validate the request data
+        $searchJabatanInput = $request->validate([
+            'bahagianId' => ['required'],
+            'namaJabatan' => ['required', 'string', 'max:255'],
+        ]);
+
+        if($searchJabatanInput) {
+            // Get jabatan based on searchJabatanInput
+            $jabatans = Jabatan::where('bahagianId', $request->bahagianId)
+                ->where('namaJabatan', 'LIKE', '%' . $request->namaJabatan . '%')
+                ->paginate(10);
+
+            return response()->json(['data' => $jabatans]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $jabatans = Jabatan::with('bahagian')->paginate(10);
+        $jabatans = Jabatan::with('bahagian')->get();
 
         return response()->json($jabatans);
     }
@@ -22,17 +42,27 @@ class JabatanController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validateData = $request->validate([
             'bahagianId' => ['required'],
             'namaJabatan' => ['required', 'string', 'max:255'],
         ]);
 
-        $jabatan = Jabatan::create([
-            'bahagianId' => $request->bahagianId,
-            'namaJabatan' => $request->namaJabatan,
-        ]);
+        $existingJabatan = Jabatan::where('bahagianId', $request->bahagianId)
+        ->where('namaJabatan', strtoupper($request->namaJabatan))
+        ->exists();
 
-        return response()->json(['success' => 'Jabatan Berjaya Ditambah', 'data' => $jabatan], 200);
+        if($existingJabatan) {
+            return response()->json(['error' => 'Tidak dapat merekodkan jabatan ini. ' . strtoupper($request->namaJabatan) . ' telah wujud.'], 400);
+        } else {
+            $jabatan = strtoupper($validateData['namaJabatan']);
+
+            $jabatan = Jabatan::create([
+                'bahagianId' => $request->bahagianId,
+                'namaJabatan' => strtoupper($request->namaJabatan),
+            ]);
+        }
+
+        return response()->json(['success' => 'Jabatan berjaya ditambah', 'data' => $jabatan], 200);
     }
 
     /**
@@ -54,27 +84,34 @@ class JabatanController extends Controller
                 return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
             }
             else {
-                // Check existing jabatan
-                $jabatanExisted = Jabatan::where('namaJabatan', $request->namaJabatan)->first();
+                $request->validate([
+                    'bahagianId' => ['sometimes','required', 'exists:bahagians,id'],
+                    'namaJabatan' => ['sometimes','required', 'string', 'max:255'],
+                ]);
 
-                if($jabatanExisted) {
+                // Check if the updated data matches any other row
+                $existingJabatan = Jabatan::where('bahagianId', $request->bahagianId)
+                ->where('namaJabatan', strtoupper($request->namaJabatan))
+                ->where('id', '!=', $jabatan->id)
+                ->first();
+
+                if($existingJabatan) {
                     return response()->json(['error' => 'Tidak dapat merekodkan jabatan ini. Jabatan ' . strtoupper($request->namaJabatan) . ' telah wujud.'], 400);
                 }
                 else {
-                    $request->validate([
-                        'bahagianId' => ['required'],
-                        'namaJabatan' => ['required', 'string', 'max:255'],
-                    ]);
 
-                    $jabatan->fill($request->only(['bahagianId', 'namaJabatan']));
+                    // Apply changes and save
+                    $jabatan->fill([
+                        'bahagianId' => $request -> bahagianId,
+                        'namaJabatan' => strtoupper($request->namaJabatan)]);
                     $jabatan->save();
 
-                    return response()->json(['success' => 'Jabatan berjaya dikemas kini.', 'data' => $jabatan], 200);   
+                    return response()->json(['success' => 'Jabatan berjaya dikemas kini.', 'data' => $jabatan], 200);
                 }
             }
         }
         else {
-            return response()->json(['error' => 'Jabatan tidak ditemui.'], 400);   
+            return response()->json(['error' => 'Jabatan tidak ditemui.'], 400);
         }
     }
 

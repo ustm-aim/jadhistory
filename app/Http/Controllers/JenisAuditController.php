@@ -7,12 +7,28 @@ use App\Models\JenisAudit;
 
 class JenisAuditController extends Controller
 {
+    public function search(Request $request) {
+        // Get search input request
+        $searchJenisAuditInput = $request->jenisAuditInput;
+
+        if($searchJenisAuditInput) {
+            // Get jenisAuditInput based on searchJenisAuditInput
+            $jenisAudits = JenisAudit::where('namaJenisAudit', 'LIKE', '%' . $searchJenisAuditInput . '%')
+                ->paginate(10);
+
+            return response()->json(['data' => $jenisAudits]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $jenisAudits = JenisAudit::paginate(10);
+        $jenisAudits = JenisAudit::all();
 
         return response()->json($jenisAudits);
     }
@@ -22,15 +38,23 @@ class JenisAuditController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validateData = $request->validate([
             'namaJenisAudit' => ['required', 'string', 'max:255'],
         ]);
 
-        $jenisAudit = JenisAudit::create([
-            'namaJenisAudit' => $request->namaJenisAudit,
-        ]);
+        $existingJenisAudit = JenisAudit::where('namaJenisAudit', strtoupper($request->namaJenisAudit))->first();
 
-        return response()->json(['success' => 'Jenis Audit Berjaya Ditambah', 'data' => $jenisAudit], 200);
+        if($existingJenisAudit) {
+            return response()->json(['error' => 'Tidak dapat merekodkan jenis audit ini. ' . strtoupper($request->namaJenisAudit) . ' telah wujud.'], 400);
+        } else {
+            $jenisAudit = strtoupper($validateData['namaJenisAudit']);
+
+            $jenisAudit = JenisAudit::create([
+                'namaJenisAudit' => $jenisAudit,
+            ]);
+        }
+
+        return response()->json(['success' => 'Jenis audit berjaya ditambah', 'data' => $jenisAudit], 200);
     }
 
     /**
@@ -42,7 +66,14 @@ class JenisAuditController extends Controller
 
         if($jenisAudit) {
             // Check changes in request
-            $requestData = $request->only(['namaJenisAudit']);
+            $request->validate([
+                'namaJenisAudit' => ['sometimes','required', 'string', 'max:255'],
+            ]);
+
+            $requestData = [
+                'namaJenisAudit' => strtoupper($request->namaJenisAudit),
+            ];
+
             $currentData = [
                 'namaJenisAudit' => $jenisAudit->namaJenisAudit,
             ];
@@ -50,28 +81,24 @@ class JenisAuditController extends Controller
             if (empty(array_diff_assoc($requestData, $currentData))) {
                 return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
             }
-            else {
-                // Check existing jenis audit
-                $jenisAuditExisted = JenisAudit::where('namaJenisAudit', $request->namaJenisAudit)->first();
 
-                if($jenisAuditExisted) {
-                    return response()->json(['error' => 'Tidak dapat merekodkan jenis audit ini. Jenis audit ' . strtoupper($request->namaJenisAudit) . ' telah wujud.'], 400);
-                }
-                else {
-                    $request->validate([
-                        'namaJenisAudit' => ['required', 'string', 'max:255'],
-                    ]);
+            // Check if the updated data matches any other row
+            $existingJenisAudit = JenisAudit::where('id', '!=', $jenisAuditId)
+            ->where('namaJenisAudit', $request->namaJenisAudit)
+            ->first();
 
-                    $jenisAudit->fill($request->only(['namaJenisAudit']));
-                    $jenisAudit->save();
-
-                    return response()->json(['success' => 'Jenis audit berjaya dikemas kini.', 'data' => $jenisAudit], 200);   
-                }
+            if ($existingJenisAudit) {
+                return response()->json(['error' => 'Tidak dapat merekodkan jenis audit ini. Jenis audit ' . strtoupper($request->namaJenisAudit) . ' telah wujud.'], 400);
             }
-        }
-        else {
-            return response()->json(['error' => 'Jenis Audit tidak ditemui.'], 400);   
-        }
+
+            // Apply changes and save
+            $jenisAudit->fill($requestData);
+            $jenisAudit->save();
+
+            return response()->json(['success' => 'Jenis audit berjaya dikemas kini.', 'data' => $jenisAudit], 200);
+            } else {
+                return response()->json(['error' => 'Jenis audit tidak ditemui.'], 400);
+            }
     }
 
     /**
@@ -87,5 +114,15 @@ class JenisAuditController extends Controller
         else {
             return response()->json(['error' => 'Maklumat jenis audit tidak ditemui'], 404);
         }
+    }
+
+    /**
+     * Display jenis audit data to the front end.
+    */
+    public function getJenisAudit()
+    {
+        $jenisAudits = JenisAudit::all();
+
+        return response()->json($jenisAudits);
     }
 }

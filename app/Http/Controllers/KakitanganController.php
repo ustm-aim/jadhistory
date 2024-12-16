@@ -7,12 +7,30 @@ use App\Models\Kakitangan;
 
 class KakitanganController extends Controller
 {
+    public function search(Request $request) {
+        // Get search input request
+        $searchKakitanganInput = $request->kakitanganInput;
+
+        if($searchKakitanganInput) {
+            // Get kakitangan based on searchKakitanganInput
+            $kakitangans = Kakitangan::where('idKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')
+                ->orWhere('namaKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')
+                ->paginate(10);
+
+            return response()->json(['data' => $kakitangans]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $kakitangans = Kakitangan::with('wilayah', 'cawangan', 'bahagian', 'jabatan', 'unit')->paginate(10);
+        // $kakitangans = Kakitangan::paginate(10);
+        $kakitangans = Kakitangan::all();
 
         return response()->json($kakitangans);
     }
@@ -23,29 +41,27 @@ class KakitanganController extends Controller
     public function store(Request $request)
     {
         // Perlu buat unique untuk id. Check existing dah ada ke belum
-        $request->validate([
-            'wilayahId' => ['required'],
-            'cawanganId' => ['required'],
-            'bahagianId' => ['required'],
-            'jabatanId' => ['required'],
-            'unitId' => ['required'],
-            'namaKakitangan' => ['required', 'string', 'max:255'],
+        $validateData = $request->validate([
             'idKakitangan' => ['required', 'string', 'max:255'],
-            'jawatanKakitangan' => ['required', 'string', 'max:255'],
+            'namaKakitangan' => ['required', 'string', 'max:255'],
         ]);
 
-        $kakitangan = Kakitangan::create([
-            'wilayahId' => $request->wilayahId,
-            'cawanganId' => $request->cawanganId,
-            'bahagianId' => $request->bahagianId,
-            'jabatanId' => $request->jabatanId,
-            'unitId' => $request->unitId,
-            'namaKakitangan' => $request->namaKakitangan,
-            'idKakitangan' => $request->idKakitangan,
-            'jawatanKakitangan' => $request -> jawatanKakitangan,
-        ]);
+        $idKakitangan = strtoupper($validateData['idKakitangan']);
+        $namaKakitangan = strtoupper($validateData['namaKakitangan']);
 
-        return response()->json(['success' => 'Kakitangan Berjaya Ditambah', 'data' => $kakitangan], 200);
+        $existingKakitangan = Kakitangan::where('idKakitangan', strtoupper($request->idKakitangan))->first();
+
+        if ($existingKakitangan) {
+            return response()->json(['error' => 'Tidak dapat merekodkan kakitangan ini. ' . strtoupper($request->idKakitangan) . ' telah wujud.'], 400);
+        } else {
+
+            $kakitangan = Kakitangan::create([
+                'idKakitangan' => $idKakitangan,
+                'namaKakitangan' => $namaKakitangan,
+            ]);
+
+            return response()->json(['success' => 'Kakitangan berjaya ditambah', 'data' => $kakitangan], 200);
+        }
     }
 
     /**
@@ -57,53 +73,47 @@ class KakitanganController extends Controller
 
         if($kakitangan) {
             // Check changes in request
-            $requestData = $request->only(['wilayahId', 'cawanganId', 'bahagianId', 'jabatanId', 'unitId', 'namaKakitangan', 'idKakitangan', 'jawatanKakitangan']);
+            $validateData = $request->validate([
+                'namaKakitangan' => ['sometimes','required', 'string', 'max:255'],
+                'idKakitangan' => ['sometimes','required', 'string', 'max:255'],
+            ]);
+
+            $idKakitangan = strtoupper($validateData['idKakitangan']);
+            $namaKakitangan = strtoupper($validateData['namaKakitangan']);
+
+            $requestData = [
+                'namaKakitangan' => $namaKakitangan,
+                'idKakitangan' => $idKakitangan,
+            ];
+
             $currentData = [
-                'wilayahId' => $kakitangan->wilayahId,
-                'cawanganId' => $kakitangan->cawanganId,
-                'bahagianId' => $kakitangan->bahagianId,
-                'jabatanId' => $kakitangan->jabatanId,
-                'unitId' => $kakitangan->unitId,
                 'namaKakitangan' => $kakitangan->namaKakitangan,
                 'idKakitangan' => $kakitangan->idKakitangan,
-                'jawatanKakitangan' => $kakitangan-> jawatanKakitangan,
             ];
 
             if (empty(array_diff_assoc($requestData, $currentData))) {
                 return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
             }
-            else {
-                // Check existing kakitangan 
-                $kakitanganExisted = Kakitangan::where('namaKakitangan', $request->namaKakitangan)
-                    ->orWhere('idKakitangan', $request->idKakitangan)
-                    ->first();
 
-                if($kakitanganExisted) {
-                    return response()->json(['error' => 'Tidak dapat merekodkan kakitangan ini. Nama kakitangan atau ID kakitangan telah wujud.'], 400);
-                }
-                else {
-                    $request->validate([
-                        'wilayahId' => ['required'],
-                        'cawanganId' => ['required'],
-                        'bahagianId' => ['required'],
-                        'jabatanId' => ['required'],
-                        'unitId' => ['required'],
-                        'namaKakitangan' => ['required', 'string', 'max:255'],
-                        'idKakitangan' => ['required', 'string', 'max:255'],
-                        'jawatanKakitangan' => ['required', 'string', 'max:255'],                    
-                    ]);
+            // Check if the updated data matches any other row
+            $existingKakitangan = Kakitangan::where('id', '!=', $kakitanganId)
+            ->where('idKakitangan', $request->idKakitangan)
+            ->first();
 
-                    $kakitangan->fill($request->only(['wilayahId', 'cawanganId', 'bahagianId', 'jabatanId', 'unitId', 'namaKakitangan', 'idKakitangan', 'jawatanKakitangan']));
-                    $kakitangan->save();
-
-                    return response()->json(['success' => 'Kakitangan berjaya dikemas kini.', 'data' => $kakitangan], 200);   
-                }
+            if ($existingKakitangan) {
+                return response()->json(['error' => 'Tidak dapat merekodkan kakitangan ini. Kakitangan ' . strtoupper($request->idKakitangan) . ' telah wujud.'], 400);
             }
-        }
-        else {
-            return response()->json(['error' => 'Kakitangan tidak ditemui.'], 400);   
-        }
+
+            // Apply changes and save
+            $kakitangan->fill($requestData);
+            $kakitangan->save();
+
+            return response()->json(['success' => 'Kakitangan berjaya dikemas kini.', 'data' => $kakitangan], 200);
+            } else {
+                return response()->json(['error' => 'Kakitangan tidak ditemui.'], 400);
+            }
     }
+
 
     /**
      * Remove the specified resource from storage.

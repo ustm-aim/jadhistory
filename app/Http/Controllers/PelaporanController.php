@@ -7,8 +7,6 @@ use Illuminate\Http\Request;
 
 class PelaporanController extends Controller
 {
-    public function search(Request $request) {}
-
     /**
      * Display a listing of the resource.
      */
@@ -22,7 +20,7 @@ class PelaporanController extends Controller
      */
     public function create()
     {
-        //
+        
     }
 
     /**

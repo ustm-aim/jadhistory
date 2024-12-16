@@ -7,12 +7,28 @@ use App\Models\Bahagian;
 
 class BahagianController extends Controller
 {
+    public function search(Request $request) {
+        // Get search input request
+        $searchBahagianInput = $request->bahagianInput;
+
+        if($searchBahagianInput) {
+            // Get bahagianInput based on searchBahagianInput
+            $bahagians = Bahagian::where('namaBahagian', 'LIKE', '%' . $searchBahagianInput . '%')
+                ->paginate(10);
+
+            return response()->json(['data' => $bahagians]);
+        }
+        else {
+            return response()->json(['error' => 'Tiada medan data'], 400);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $bahagians = Bahagian::paginate(10);
+        $bahagians = Bahagian::all();
 
         return response()->json($bahagians);
     }
@@ -22,57 +38,83 @@ class BahagianController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        // Validate the request data
+        $validateData = $request->validate([
             'namaBahagian' => ['required', 'string', 'max:255'],
         ]);
 
-        $bahagian = Bahagian::create([
-            'namaBahagian' => $request->namaBahagian,
-        ]);
+        // Convert the validated namaBahagian to uppercase
+        $upperNamaBahagian = strtoupper($validateData['namaBahagian']);
 
-        return response()->json(['success' => 'Bahagian Berjaya Ditambah', 'data' => $bahagian], 200);
+        // Check if the uppercased namaBahagian already exists
+        $existingBahagian = Bahagian::where('namaBahagian', $upperNamaBahagian)->first();
+
+        if ($existingBahagian) {
+            // Return an error if the namaBahagian already exists
+            return response()->json(['error' => 'Tidak dapat merekodkan bahagian ini. ' . $upperNamaBahagian . ' telah wujud.'], 400);
+        } else {
+            // Create the new Bahagian with the uppercased namaBahagian
+            $bahagian = Bahagian::create([
+                'namaBahagian' => $upperNamaBahagian,
+            ]);
+        }
+
+        // Return a success response
+        return response()->json(['success' => 'Bahagian berjaya ditambah', 'data' => $bahagian], 200);
     }
+
 
     /**
      * Update the specified resource in storage.
      */
     public function update(Request $request, string $bahagianId)
     {
+        // Find the existing Bahagian by ID
         $bahagian = Bahagian::find($bahagianId);
 
-        if($bahagian) {
-            // Check changes in request
-            $requestData = $request->only(['namaBahagian']);
+        if ($bahagian) {
+            // Validate the request data
+            $request->validate([
+                'namaBahagian' => ['required', 'string', 'max:255'],
+            ]);
+
+            // Convert the validated namaBahagian to uppercase
+            $upperNamaBahagian = strtoupper($request->namaBahagian);
+
+            // Prepare the request data for comparison
+            $requestData = [
+                'namaBahagian' => $upperNamaBahagian,
+            ];
+
+            // Prepare the current data for comparison
             $currentData = [
                 'namaBahagian' => $bahagian->namaBahagian,
             ];
 
+            // Check if there are changes to be made
             if (empty(array_diff_assoc($requestData, $currentData))) {
                 return response()->json(['error' => 'Tiada medan untuk dikemas kini.'], 400);
             }
-            else {
-                // Check existing wilayah  
-                $bahagianExisted = Bahagian::where('namaBahagian', $request->namaBahagian)->first();
 
-                if($bahagianExisted) {
-                    return response()->json(['error' => 'Tidak dapat merekodkan bahagian ini. Bahagian ' . strtoupper($request->namaBahagian) . ' telah wujud.'], 400);
-                }
-                else {
-                    $request->validate([
-                        'namaBahagian' => ['required', 'string', 'max:255'],
-                    ]);
+            // Check if the updated data matches any other row
+            $existingBahagian = Bahagian::where('id', '!=', $bahagianId)
+                ->where('namaBahagian', $upperNamaBahagian)
+                ->first();
 
-                    $bahagian->fill($request->only(['namaBahagian']));
-                    $bahagian->save();
-
-                    return response()->json(['success' => 'Bahagian berjaya dikemas kini.', 'data' => $bahagian], 200);   
-                }
+            if ($existingBahagian) {
+                return response()->json(['error' => 'Tidak dapat merekodkan bahagian ini. Bahagian ' . $upperNamaBahagian . ' telah wujud.'], 400);
             }
-        }
-        else {
-            return response()->json(['error' => 'Bahagian tidak ditemui.'], 400);   
+
+            // Apply changes and save
+            $bahagian->namaBahagian = $upperNamaBahagian;
+            $bahagian->save();
+
+            return response()->json(['success' => 'Bahagian berjaya dikemas kini.', 'data' => $bahagian], 200);
+        } else {
+            return response()->json(['error' => 'Bahagian tidak ditemui.'], 400);
         }
     }
+
 
     /**
      * Remove the specified resource from storage.
