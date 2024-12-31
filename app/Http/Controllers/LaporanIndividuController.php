@@ -11,10 +11,51 @@ class LaporanIndividuController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request, string $idKakitangan)
     {
-        //
+        $kakitangan = Kakitangan::find($idKakitangan);
+        dd($kakitangan);
+
+        \Log::info('Incoming request data:', $request->all());
+
+        try {
+            // Validate input
+            $validatedData = $request->validate([
+                'idKakitangan' => ['required', 'string'],
+            ]);
+
+            \Log::info('Validated data:', $validatedData);
+
+            // Query using idKakitangan only
+            $audits = Audit::where('kakitanganId', $validatedData['idKakitangan'])->get();
+
+            // Convert the collection to an array for logging
+            \Log::info('Query results:', $audits->toArray());
+
+            // Check if results are empty
+            if ($audits->isEmpty()) {
+                return response()->json(['message' => 'No audits found'], 404);
+            }
+
+            return response()->json($audits, 200);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            \Log::error('Validation error:', ['errors' => $e->errors()]);
+            return response()->json([
+                'message' => 'Validation failed',
+                'errors' => $e->errors(),
+            ], 422);
+        } catch (\Exception $e) {
+            \Log::error('Error fetching audits:', ['error' => $e->getMessage()]);
+            return response()->json([
+                'message' => 'An error occurred',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
     }
+
+
+
 
     /**
      * Search through storage.
@@ -23,68 +64,80 @@ class LaporanIndividuController extends Controller
     public function search(Request $request)
     {
         // Get search input request
-        $searchKakitanganInput = $request->searchKakitanganInput;
+        // $searchInput = $request -> input('searchInput');
 
-        if ($searchKakitanganInput) {
-            // Get kakitangan based on searchKakitanganInput
-            $kakitangans = Kakitangan::where('idKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')->get();
+        // if ($searchInput) {
+        //     $kakitangans = Kakitangan::where('idKakitangan', 'LIKE', '%' . $searchInput . '%')
+        //         ->orWhere('namaKakitangan', 'LIKE', '%' . $searchInput . '%')
+        //         ->paginate(10);
 
-            if ($kakitangans) {
-                // Kakitangan information
-                $kakitangan = $kakitangans->first();
+        //         return response()->json($kakitangans, 200);
+        // } else {
+        //     return response()->json(['error' => 'Search input is required'], 400);
+        // }
 
-                // Audit data for kakitangan
-                $senaraiKetidakpatuhanKakitangan = $kakitangan->audits()
-                    ->with([
-                        'kakitangan' => function ($query) {
-                            $query->withTrashed();
-                        },
-                        'wilayah' => function ($query) {
-                            $query->withTrashed();
-                        },
-                        'cawangan' => function ($query) {
-                            $query->withTrashed();
-                        },
-                        'bahagian' => function ($query) {
-                            $query->withTrashed();
-                        },
-                        'jabatan' => function ($query) {
-                            $query->withTrashed();
-                        },
-                        'unit' => function ($query) {
-                            $query->withTrashed();
-                        },
-                        'jenisAudit' => function ($query) {
-                            $query->withTrashed();
-                        },
-                        'skopSemakan' => function ($query) {
-                            $query->withTrashed();
-                        },
-                        'skopKriteria' => function ($query) {
-                            $query->withTrashed();
-                        },
-                        'aktivitiSemakan' => function ($query) {
-                            $query->withTrashed();
-                        },
-                        'kriteriaKetidakpatuhan' => function ($query) {
-                            $query->withTrashed();
-                        }
-                    ])->get();
+        // $searchKakitanganInput = $request->searchKakitanganInput;
 
-                return response()->json([
-                    'maklumatKakitangan' => [
-                        'id' => $kakitangan->id,
-                        'idKakitangan' => $kakitangan->idKakitangan,
-                        'namaKakitangan' => $kakitangan->namaKakitangan,
-                    ],
-                    'senaraiKetidakpatuhanKakitangan' => $senaraiKetidakpatuhanKakitangan,
-                ], 200);
-            } else {
-                return response()->json(['error' => 'Tiada Maklumat Kakitangan Ditemui'], 400);
-            }
-        } else {
-            return response()->json(['error' => 'Tiada medan data'], 400);
-        }
+        // if ($searchKakitanganInput) {
+        //     // Get kakitangan based on searchKakitanganInput
+        //     $kakitangans = Kakitangan::where('idKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')->get();
+
+        //     if ($kakitangans) {
+        //         // Kakitangan information
+        //         $kakitangan = $kakitangans->first();
+
+        //         // Audit data for kakitangan
+        //         $senaraiKetidakpatuhanKakitangan = $kakitangan->audits()
+        //             ->with([
+        //                 'kakitangan' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'wilayah' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'cawangan' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'bahagian' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'jabatan' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'unit' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'jenisAudit' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'skopSemakan' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'skopKriteria' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'aktivitiSemakan' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'kriteriaKetidakpatuhan' => function ($query) {
+        //                     $query->withTrashed();
+        //                 }
+        //             ])->get();
+
+        //         return response()->json([
+        //             'maklumatKakitangan' => [
+        //                 'id' => $kakitangan->id,
+        //                 'idKakitangan' => $kakitangan->idKakitangan,
+        //                 'namaKakitangan' => $kakitangan->namaKakitangan,
+        //             ],
+        //             'senaraiKetidakpatuhanKakitangan' => $senaraiKetidakpatuhanKakitangan,
+        //         ], 200);
+        //     } else {
+        //         return response()->json(['error' => 'Tiada Maklumat Kakitangan Ditemui'], 400);
+        //     }
+        // } else {
+        //     return response()->json(['error' => 'Tiada medan data'], 400);
+        // }
     }
 
     /**
