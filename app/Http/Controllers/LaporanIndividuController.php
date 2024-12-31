@@ -13,49 +13,31 @@ class LaporanIndividuController extends Controller
      */
     public function index(Request $request, string $idKakitangan)
     {
-        $kakitangan = Kakitangan::find($idKakitangan);
-        dd($kakitangan);
+        // Get table kakitangans data based on the $idKakitangan
+        $kakitangan = Kakitangan::where('idKakitangan', $idKakitangan)
+            ->first();
 
-        \Log::info('Incoming request data:', $request->all());
+        // Get audits related to the kakitangan
+        $senaraiKetidakpatuhanKakitangan = $kakitangan->audits()
+            ->with([
+                'kakitangan' => fn($query) => $query->withTrashed(),
+                'wilayah' => fn($query) => $query->withTrashed(),
+                'cawangan' => fn($query) => $query->withTrashed(),
+                'bahagian' => fn($query) => $query->withTrashed(),
+                'jabatan' => fn($query) => $query->withTrashed(),
+                'unit' => fn($query) => $query->withTrashed(),
+                'jenisAudit' => fn($query) => $query->withTrashed(),
+                'skopSemakan' => fn($query) => $query->withTrashed(),
+                'skopKriteria' => fn($query) => $query->withTrashed(),
+                'aktivitiSemakan' => fn($query) => $query->withTrashed(),
+                'kriteriaKetidakpatuhan' => fn($query) => $query->withTrashed(),
+            ])
+            ->get();
 
-        try {
-            // Validate input
-            $validatedData = $request->validate([
-                'idKakitangan' => ['required', 'string'],
-            ]);
-
-            \Log::info('Validated data:', $validatedData);
-
-            // Query using idKakitangan only
-            $audits = Audit::where('kakitanganId', $validatedData['idKakitangan'])->get();
-
-            // Convert the collection to an array for logging
-            \Log::info('Query results:', $audits->toArray());
-
-            // Check if results are empty
-            if ($audits->isEmpty()) {
-                return response()->json(['message' => 'No audits found'], 404);
-            }
-
-            return response()->json($audits, 200);
-
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            \Log::error('Validation error:', ['errors' => $e->errors()]);
-            return response()->json([
-                'message' => 'Validation failed',
-                'errors' => $e->errors(),
-            ], 422);
-        } catch (\Exception $e) {
-            \Log::error('Error fetching audits:', ['error' => $e->getMessage()]);
-            return response()->json([
-                'message' => 'An error occurred',
-                'error' => $e->getMessage(),
-            ], 500);
-        }
+        return response()->json([
+            'senaraiKetidakpatuhanKakitangan' => $senaraiKetidakpatuhanKakitangan,
+        ], 200);
     }
-
-
-
 
     /**
      * Search through storage.
