@@ -179,15 +179,17 @@ class TetapanPenggunaController extends Controller
         if($user) {
             // Check current user role
             $currentRole = $user->perananId;
-
+            
             if ($currentRole === 2) {
                 // Delete current user from super user
-                SuperUser::destroy($userId);
+                SuperUser::where('userId', $userId)->delete();
             }
 
+            $user = User::destroy(($userId));
+
             return response()->json([
+                'data' => $user,
                 'success' => 'Pengguna berjaya dipadam.', 
-                'data' => User::destroy(($userId))
             ], 200);
         }
         else {
