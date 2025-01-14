@@ -101,7 +101,7 @@ class TetapanPenggunaController extends Controller
                 $user->save();
 
                 // Delete current user from super user
-                SuperUser::destroy($userId);
+                SuperUser::where('userId', $userId)->delete();
             }
 
             if ($request->perananId === 2) {
