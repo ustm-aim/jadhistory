@@ -76,7 +76,7 @@ class AuthController extends Controller
                 'max:255',
                 Rule::unique(User::class),
             ],
-            'kataLaluanAuditor' => $this->passwordRules(),
+            'kataLaluanAuditor' => ['confirmed'] + $this->passwordRules(),
         ]);
 
         // Convert idAuditor and namaAuditor to uppercase
@@ -128,24 +128,29 @@ class AuthController extends Controller
         $verificationCode = rand(100000, 999999);
 
         // Generate a random reset token
-        $resetToken = Str::random(64); // This will be used for the email link
+        $resetToken = Str::random(64);
 
         // Store the verification code and expiration time in the password_reset_tokens table
         PasswordResetToken::updateOrCreate(
             ['emelAuditor' => $user->emelAuditor], // Use emelAuditor as the unique identifier
             [
                 'verificationCode' => $verificationCode,
-                'tokenExpiry' => Carbon::now()->addMinutes(30),
-                'resetToken' => $resetToken, // Store the generated reset token
+                'tokenExpiry' => Carbon::now()->addMinutes(15),
+                'resetToken' => $resetToken,
                 'updated_at' => Carbon::now(),
             ]
         );
 
         // Send the verification code to the user via email
-        Mail::to($user->emelAuditor)->send(new ResetPasswordMail($resetToken, $user->emelAuditor, $verificationCode));
+        Mail::to($user->emelAuditor)->send(new ResetPasswordMail(
+            $resetToken, 
+            $user->emelAuditor, 
+            $verificationCode
+        ));
 
         return response()->json([
-            'message' => 'Kod pengesahan telah dihantar ke emel kakitangan anda.'
+            'message' => 'Kod pengesahan telah dihantar ke emel kakitangan anda.',
+            'resetToken' => $resetToken // Send resetToken to the frontend
         ], 200);
     }
 
@@ -155,48 +160,83 @@ class AuthController extends Controller
      * This step checks if the email and verification code are valid.
      */
     public function verifyResetCode(Request $request)
-{
-    Log::info('Request received for verifyResetCode:', $request->all());
+    {
+        $request->validate([
+            'emelAuditor' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+            ],
+            'verificationCode' => ['required', 'string'],
+        ]);
 
-    $request->validate([
-        'emelAuditor' => [
-            'required',
-            'string',
-            'email',
-            'max:255',
-        ],
-        'verificationCode' => 'required|string',
-    ]);
+        $userResetInfo = PasswordResetToken::where('emelAuditor', $request->emelAuditor)
+            ->where('verificationCode', $request->verificationCode)
+            ->first();
 
-    $userResetInfo = PasswordResetToken::where('emelAuditor', $request->emelAuditor)
-        ->where('verificationCode', $request->verificationCode)
-        ->first();
+        if (!$userResetInfo || $userResetInfo->tokenExpiry < Carbon::now()) {
+            return response()->json([
+                'error' => 'Kod pengesahan tidak sah atau telah tamat tempoh.'
+            ], 400);
+        }
 
-    if (!$userResetInfo || $userResetInfo->tokenExpiry < Carbon::now()) {
         return response()->json([
-            'error' => 'Kod pengesahan tidak sah atau telah tamat tempoh'
-        ], 400);
+            'message' => 'Kod pengesahan sah.'
+        ], 200);
     }
-
-    return response()->json([
-        'message' => 'Kod pengesahan sah'
-    ], 200);
-}
 
     /**
      * Step 3: Reset Password
      */
-    // public function forgotPasswordReset(Request $request) {
-    //     $request->validate([
-    //         'kataLaluanAuditorBaharu' => ['required'] + $this->passwordRules(),
-    //     ]);
-
-    //     // Update new password
-    //     $user->kataLaluanAuditor = Hash::make($request->kataLaluanAuditorBaharu);
-    //     $user->save();
-
-    //     return response()->json(['success' => 'Kata laluan berjaya diset.'], 200);
-    // }
+    public function forgotPasswordReset(Request $request)
+    {
+        $request->validate([
+            'emelAuditor' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+            ],
+            'verificationCode' => ['required', 'string'],
+            'resetToken' => ['required', 'string', 'max:255'],
+            'kataLaluanAuditorBaharu' => ['required'] + $this->passwordRules(),
+        ]);
+    
+        // Check if the user reset information matches the database
+        $userResetInfo = PasswordResetToken::where('emelAuditor', $request->emelAuditor)
+            ->where('resetToken', $request->resetToken)
+            ->where('verificationCode', $request->verificationCode)
+            ->first();
+        
+        // Need to recheck back what message should be displayed
+        if (!$userResetInfo) {
+            return response()->json([
+                'error' => 'Permintaan tidak sah. Sila cuba semula.'
+            ], 400);
+        }
+    
+        // Find the user
+        $user = User::where('emelAuditor', $request->emelAuditor)
+            ->first();
+    
+        // if (!$user) {
+        //     return response()->json([
+        //         'error' => 'Emel kakitangan tidak ditemui. Sila guna emel kakitangan yang sah.'
+        //     ], 404);
+        // }
+    
+        // Update the password
+        $user->kataLaluanAuditor = Hash::make($request->kataLaluanAuditorBaharu);
+        $user->save();
+    
+        // Delete the password reset token from the database to prevent reuse
+        PasswordResetToken::where('emelAuditor', $user->emelAuditor)->delete();
+    
+        return response()->json([
+            'success' => 'Kata laluan berjaya diset. Sila log masuk.'
+        ], 200);
+    }    
 
     protected function passwordRules()
     {
@@ -208,7 +248,6 @@ class AuthController extends Controller
             'regex:/[A-Z]/', // Must contain at least one uppercase letter
             'regex:/[0-9]/', // Must contain at least one digit
             'regex:/[@$!%*?&#]/', // Must contain at least one special character
-            'confirmed',
         ];
     }
 
