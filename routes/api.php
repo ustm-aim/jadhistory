@@ -58,7 +58,8 @@ Route::middleware(['auth:sanctum', 'checkRole:1,2', 'checkAuditorStatus'])->grou
 
     // Laporan Individu
     Route::prefix('laporan-individu')->group(function () {
-        Route::post('/carian-laporan-individu', [LaporanIndividuController::class, 'search']);
+        Route::get('/hasil-carian/{idKakitangan}', [LaporanIndividuController::class, 'index']);
+        // Route::post('/carian-laporan-individu', [LaporanIndividuController::class, 'search']);
         Route::post('/ketidakpatuhan-kakitangan', [LaporanIndividuController::class, 'store']);
         Route::put('/ketidakpatuhan-kakitangan/{auditId}', [LaporanIndividuController::class, 'update']);
         Route::delete('/ketidakpatuhan-kakitangan/{auditId}', [LaporanIndividuController::class, 'destroy']);
