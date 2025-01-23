@@ -154,7 +154,6 @@ class AuthController extends Controller
         ], 200);
     }
 
-
     /**
      * Step 2: Verify the Code
      * This step checks if the email and verification code are valid.
@@ -220,12 +219,6 @@ class AuthController extends Controller
         $user = User::where('emelAuditor', $request->emelAuditor)
             ->first();
     
-        // if (!$user) {
-        //     return response()->json([
-        //         'error' => 'Emel kakitangan tidak ditemui. Sila guna emel kakitangan yang sah.'
-        //     ], 404);
-        // }
-    
         // Update the password
         $user->kataLaluanAuditor = Hash::make($request->kataLaluanAuditorBaharu);
         $user->save();
@@ -234,7 +227,7 @@ class AuthController extends Controller
         PasswordResetToken::where('emelAuditor', $user->emelAuditor)->delete();
     
         return response()->json([
-            'success' => 'Kata laluan berjaya diset. Sila log masuk.'
+            'message' => 'Kata laluan berjaya diset. Sila log masuk.'
         ], 200);
     }    
 
