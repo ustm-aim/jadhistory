@@ -15,7 +15,7 @@ class ResetPasswordMail extends Mailable
 
     public $token;
     public $email;
-    public $verificationCode; 
+    public $verificationCode;
 
     /**
      * Create a new message instance.
@@ -37,7 +37,7 @@ class ResetPasswordMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[JAD] Reset Password Request',
+            subject: '[JAD] Set Semula Kata Laluan',
         );
     }
 
