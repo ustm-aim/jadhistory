@@ -10,6 +10,7 @@ use App\Http\Controllers\LaporanIndividuController;
 use App\Http\Controllers\LaporanKumulatifController;
 use App\Http\Controllers\TetapanPenggunaController;
 use App\Http\Controllers\KakitanganController;
+use App\Http\Controllers\JawatanController;
 use App\Http\Controllers\JenisAuditController;
 use App\Http\Controllers\SkopSemakanController;
 use App\Http\Controllers\SkopKriteriaController;
@@ -136,6 +137,14 @@ Route::middleware(['auth:sanctum', 'checkRole:1,2', 'checkAuditorStatus'])->grou
         Route::put('/cawangan/{cawanganId}', [CawanganController::class, 'update']);
         Route::delete('/cawangan/{cawanganId}', [CawanganController::class, 'destroy']);
         Route::get('/cawangan/display-cawangan', [CawanganController::class, 'getCawangan']); // Display wilayah data to the front end
+
+        // Jawatan
+        Route::post('/carian-jawatan', [JawatanController::class, 'search']);
+        Route::get('/jawatan', [JawatanController::class, 'index']);
+        Route::post('/jawatan', [JawatanController::class, 'store']);
+        Route::put('/jawatan/{jawatanId}', [JawatanController::class, 'update']);
+        Route::delete('/jawatan/{jawatanId}', [JawatanController::class, 'destroy']);
+        Route::get('/jawatan/display-jawatan', [JawatanController::class, 'getJawatan']);
 
         // Bahagian
         Route::post('/carian-bahagian', [BahagianController::class, 'search']);
