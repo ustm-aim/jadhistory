@@ -131,7 +131,8 @@ class LaporanIndividuController extends Controller
             'kakitanganId' => ['required'],
             'wilayahId' => ['required'],
             'cawanganId' => ['required'],
-            'jawatanKakitangan' => ['required', 'string', 'max:255'],
+            'jawatanId' => ['required'],
+            // 'jawatanKakitangan' => ['required', 'string', 'max:255'],
             'bahagianId' => ['required'],
             'jabatanId' => ['required'],
             'unitId' => ['required'],
@@ -149,7 +150,8 @@ class LaporanIndividuController extends Controller
         $existingAudits = Audit::where('kakitanganId', $request->kakitanganId)
             ->where('wilayahId', $request->wilayahId)
             ->where('cawanganId', $request->cawanganId)
-            ->where('jawatanKakitangan', $request->jawatanKakitangan)
+            ->where('jawatanId', $request->jawatanId)
+            // ->where('jawatanKakitangan', $request->jawatanKakitangan)
             ->where('bahagianId', $request->bahagianId)
             ->where('jabatanId', $request->jabatanId)
             ->where('unitId', $request->unitId)
@@ -172,7 +174,8 @@ class LaporanIndividuController extends Controller
                 'kakitanganId' => $request->kakitanganId,
                 'wilayahId' => $request->wilayahId,
                 'cawanganId' => $request->cawanganId,
-                'jawatanKakitangan' => strtoupper($request->jawatanKakitangan),
+                'jawatanId' => $request->jawatanId,
+                // 'jawatanKakitangan' => strtoupper($request->jawatanKakitangan),
                 'bahagianId' => $request->bahagianId,
                 'jabatanId' => $request->jabatanId,
                 'unitId' => $request->unitId,
