@@ -14,6 +14,7 @@ class Audit extends Model
         'kakitanganId',
         'wilayahId',
         'cawanganId',
+        'jawatanId',
         'bahagianId',
         'jabatanId',
         'unitId',
@@ -26,7 +27,7 @@ class Audit extends Model
         'kesalahanBerulang',
         'tarikhAudit',
         'catatanAudit',
-        'jawatanKakitangan'
+        // 'jawatanKakitangan'
     ];
 
     public function kakitangan(): BelongsTo
@@ -42,6 +43,11 @@ class Audit extends Model
     public function cawangan(): BelongsTo
     {
         return $this->belongsTo(Cawangan::class, 'cawanganId', 'id');
+    }
+
+    public function jawatan(): BelongsTo
+    {
+        return $this->belongsTo(Jawatan::class, 'jawatanId', 'id');
     }
 
     public function bahagian(): BelongsTo
