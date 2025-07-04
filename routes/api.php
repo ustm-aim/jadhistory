@@ -176,6 +176,8 @@ Route::middleware(['auth:sanctum', 'checkRole:1,2', 'checkAuditorStatus'])->grou
         Route::get('/get-wilayah', [WilayahController::class, 'getWilayah']);
         Route::get('/get-cawangan', [CawanganController::class, 'getCawangan']);
 
+        Route::get('/get-jawatan', [JawatanController::class, 'getJawatan']);
+
         Route::get('/get-bahagian', [BahagianController::class, 'getBahagian']);
         Route::get('/get-jabatan', [JabatanController::class, 'getJabatan']);
         Route::get('/get-unit', [UnitController::class, 'getUnit']);
