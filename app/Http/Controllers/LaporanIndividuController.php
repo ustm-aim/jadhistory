@@ -3,15 +3,16 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Audit;
 use App\Models\Kakitangan;
+use App\Models\Audit;
+use App\Models\AuditPeringatan;
 
 class LaporanIndividuController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of kesalahan berulang.
      */
-    public function index(Request $request, string $idKakitangan)
+    public function indexKesalahanBerulang(string $idKakitangan)
     {
         // Get table kakitangans data based on the $idKakitangan
         $kakitangan = Kakitangan::where('idKakitangan', $idKakitangan)
@@ -40,99 +41,15 @@ class LaporanIndividuController extends Controller
     }
 
     /**
-     * Search through storage.
+     * Store a newly created kesalahan berulang.
      */
-
-    public function search(Request $request)
-    {
-        // Get search input request
-        // $searchInput = $request -> input('searchInput');
-
-        // if ($searchInput) {
-        //     $kakitangans = Kakitangan::where('idKakitangan', 'LIKE', '%' . $searchInput . '%')
-        //         ->orWhere('namaKakitangan', 'LIKE', '%' . $searchInput . '%')
-        //         ->paginate(10);
-
-        //         return response()->json($kakitangans, 200);
-        // } else {
-        //     return response()->json(['error' => 'Search input is required'], 400);
-        // }
-
-        // $searchKakitanganInput = $request->searchKakitanganInput;
-
-        // if ($searchKakitanganInput) {
-        //     // Get kakitangan based on searchKakitanganInput
-        //     $kakitangans = Kakitangan::where('idKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')->get();
-
-        //     if ($kakitangans) {
-        //         // Kakitangan information
-        //         $kakitangan = $kakitangans->first();
-
-        //         // Audit data for kakitangan
-        //         $senaraiKetidakpatuhanKakitangan = $kakitangan->audits()
-        //             ->with([
-        //                 'kakitangan' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'wilayah' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'cawangan' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'bahagian' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'jabatan' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'unit' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'jenisAudit' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'skopSemakan' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'skopKriteria' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'aktivitiSemakan' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'kriteriaKetidakpatuhan' => function ($query) {
-        //                     $query->withTrashed();
-        //                 }
-        //             ])->get();
-
-        //         return response()->json([
-        //             'maklumatKakitangan' => [
-        //                 'id' => $kakitangan->id,
-        //                 'idKakitangan' => $kakitangan->idKakitangan,
-        //                 'namaKakitangan' => $kakitangan->namaKakitangan,
-        //             ],
-        //             'senaraiKetidakpatuhanKakitangan' => $senaraiKetidakpatuhanKakitangan,
-        //         ], 200);
-        //     } else {
-        //         return response()->json(['error' => 'Tiada Maklumat Kakitangan Ditemui'], 400);
-        //     }
-        // } else {
-        //     return response()->json(['error' => 'Tiada medan data'], 400);
-        // }
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function storeKesalahanBerulang(Request $request)
     {
         $request->validate([
             'kakitanganId' => ['required'],
+            'jawatanId' => ['required'],
             'wilayahId' => ['required'],
             'cawanganId' => ['required'],
-            'jawatanId' => ['required'],
-            // 'jawatanKakitangan' => ['required', 'string', 'max:255'],
             'bahagianId' => ['required'],
             'jabatanId' => ['required'],
             'unitId' => ['required'],
@@ -145,13 +62,30 @@ class LaporanIndividuController extends Controller
             'tahapRisikoAudit' => ['required'],
             'kesalahanBerulang' => ['required'],
             'catatanAudit' => ['nullable', 'string', 'max:255'],
+
+            // Notis peringatan conditional group
+            'notisPeringatan' => ['nullable', 'array'],
+            'notisPeringatan.*.notisPeringatanFile' => [
+                'required_with:notisPeringatan.*.tarikhSuratDikeluarkan,notisPeringatan.*.peringkat',
+                'file',
+                'mimes:pdf,jpg,jpeg,png',
+                'max:2048'
+            ],
+            'notisPeringatan.*.tarikhSuratDikeluarkan' => [
+                'required_with:notisPeringatan.*.notisPeringatanFile,notisPeringatan.*.peringkat',
+                'date'
+            ],
+            'notisPeringatan.*.peringkat' => [
+                'required_with:notisPeringatan.*.notisPeringatanFile,notisPeringatan.*.tarikhSuratDikeluarkan',
+                'string',
+                'max:255'
+            ],
         ]);
 
         $existingAudits = Audit::where('kakitanganId', $request->kakitanganId)
+            ->where('jawatanId', $request->jawatanId)
             ->where('wilayahId', $request->wilayahId)
             ->where('cawanganId', $request->cawanganId)
-            ->where('jawatanId', $request->jawatanId)
-            // ->where('jawatanKakitangan', $request->jawatanKakitangan)
             ->where('bahagianId', $request->bahagianId)
             ->where('jabatanId', $request->jabatanId)
             ->where('unitId', $request->unitId)
@@ -172,10 +106,9 @@ class LaporanIndividuController extends Controller
         } else {
             $audits = Audit::create([
                 'kakitanganId' => $request->kakitanganId,
+                'jawatanId' => $request->jawatanId,
                 'wilayahId' => $request->wilayahId,
                 'cawanganId' => $request->cawanganId,
-                'jawatanId' => $request->jawatanId,
-                // 'jawatanKakitangan' => strtoupper($request->jawatanKakitangan),
                 'bahagianId' => $request->bahagianId,
                 'jabatanId' => $request->jabatanId,
                 'unitId' => $request->unitId,
@@ -189,18 +122,36 @@ class LaporanIndividuController extends Controller
                 'kesalahanBerulang' => $request->kesalahanBerulang,
                 'catatanAudit' => strtoupper($request->catatanAudit ?? 'N/A'), // Default to 'N/A' if not provided
             ]);
+            
+            if ($request->has('notisPeringatan') && is_array($request->notisPeringatan) && count($request->notisPeringatan)) {
+                foreach ($request->notisPeringatan as $item) {
+                    $file = $item['notisPeringatanFile'];
+
+                    // Stores in storage/app/public/notis-peringatan/kesalahan-berulang
+                    $storedPath = $file->store('notis-peringatan/kesalahan-berulang', 'public');
+
+                    AuditPeringatan::create([
+                        'auditId' => $audits->id,
+                        'notisPeringatanFile' => $file->getClientOriginalName(),
+                        'notisPeringatanPath' => $storedPath,
+                        'mimeType' => $file->getClientMimeType(),
+                        'tarikhSuratDikeluarkan' => $item['tarikhSuratDikeluarkan'],
+                        'peringkat' => $item['peringkat'],
+                    ]);
+                }
+            }
 
             return response()->json([
-                'success' => 'Ketidakpatuhan kakitangan berjaya ditambah',
+                'success' => 'Ketidakpatuhan kakitangan (Kesalahan Berulang) berjaya ditambah',
                 $audits
             ], 200);
         }
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified kesalahan berulang resource.
      */
-    public function update(Request $request, string $auditId)
+    public function updateKesalahanBerulang(Request $request, string $auditId)
     {
         $audit = Audit::find($auditId);
 
@@ -303,9 +254,9 @@ class LaporanIndividuController extends Controller
 
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified kesalahan berulang resource.
      */
-    public function destroy(string $auditId)
+    public function destroyKesalahanBerulang(string $auditId)
     {
         $audit = Audit::find($auditId);
 
@@ -315,4 +266,87 @@ class LaporanIndividuController extends Controller
             return response()->json(['error' => 'Maklumat ketidakpatuhan kakitangan tidak ditemui'], 404);
         }
     }
+
+    /**
+     * Search through storage.
+     */
+
+    // public function search(Request $request)
+    // {
+        // Get search input request
+        // $searchInput = $request -> input('searchInput');
+
+        // if ($searchInput) {
+        //     $kakitangans = Kakitangan::where('idKakitangan', 'LIKE', '%' . $searchInput . '%')
+        //         ->orWhere('namaKakitangan', 'LIKE', '%' . $searchInput . '%')
+        //         ->paginate(10);
+
+        //         return response()->json($kakitangans, 200);
+        // } else {
+        //     return response()->json(['error' => 'Search input is required'], 400);
+        // }
+
+        // $searchKakitanganInput = $request->searchKakitanganInput;
+
+        // if ($searchKakitanganInput) {
+        //     // Get kakitangan based on searchKakitanganInput
+        //     $kakitangans = Kakitangan::where('idKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')->get();
+
+        //     if ($kakitangans) {
+        //         // Kakitangan information
+        //         $kakitangan = $kakitangans->first();
+
+        //         // Audit data for kakitangan
+        //         $senaraiKetidakpatuhanKakitangan = $kakitangan->audits()
+        //             ->with([
+        //                 'kakitangan' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'wilayah' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'cawangan' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'bahagian' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'jabatan' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'unit' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'jenisAudit' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'skopSemakan' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'skopKriteria' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'aktivitiSemakan' => function ($query) {
+        //                     $query->withTrashed();
+        //                 },
+        //                 'kriteriaKetidakpatuhan' => function ($query) {
+        //                     $query->withTrashed();
+        //                 }
+        //             ])->get();
+
+        //         return response()->json([
+        //             'maklumatKakitangan' => [
+        //                 'id' => $kakitangan->id,
+        //                 'idKakitangan' => $kakitangan->idKakitangan,
+        //                 'namaKakitangan' => $kakitangan->namaKakitangan,
+        //             ],
+        //             'senaraiKetidakpatuhanKakitangan' => $senaraiKetidakpatuhanKakitangan,
+        //         ], 200);
+        //     } else {
+        //         return response()->json(['error' => 'Tiada Maklumat Kakitangan Ditemui'], 400);
+        //     }
+        // } else {
+        //     return response()->json(['error' => 'Tiada medan data'], 400);
+        // }
+    // }
 }
