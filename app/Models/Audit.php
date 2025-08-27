@@ -94,4 +94,12 @@ class Audit extends Model
     {
         return $this->hasMany(AuditPeringatan::class, 'auditId', 'id');
     }
+
+    // Delete audit peringatan (child) when audit (parent) deleted
+    protected static function booted()
+    {
+        static::deleting(function ($audit) {
+            $audit->auditPeringatans->each->delete();
+        });
+    }
 }
