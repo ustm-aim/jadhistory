@@ -74,4 +74,12 @@ class Risiko extends Model
     {
         return $this->hasMany(RisikoPeringatan::class, 'risikoId', 'id');
     }
+
+    // Delete risiko peringatan (child) when risiko (parent) deleted
+    protected static function booted()
+    {
+        static::deleting(function ($risiko) {
+            $risiko->risikoPeringatans->each->delete();
+        });
+    }
 }
