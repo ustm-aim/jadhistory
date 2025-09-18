@@ -50,9 +50,17 @@ Route::prefix('auth')->group(function () {
 
 // Privilege to role 1 & 2
 Route::middleware(['auth:sanctum', 'checkRole:1,2', 'checkAuditorStatus'])->group(function () {
-    // Get information about currentauthenticated user
+    // Get information about current authenticated user
     Route::get('/user', function (Request $request) {
         return $request->user();
+
+        if (!$user) {
+            return response()->json([
+                'error' => 'Sila log masuk semula'
+            ], 401);
+        }
+
+        return response()->json($user);
     });
 
     // Get peranan
@@ -63,23 +71,22 @@ Route::middleware(['auth:sanctum', 'checkRole:1,2', 'checkAuditorStatus'])->grou
 
     // Laporan Individu
     Route::prefix('laporan-individu')->group(function () {
-        // Kesalahan Berulang
-        Route::get('/hasil-carian/kesalahan-berulang/{idKakitangan}', [LaporanIndividuController::class, 'index']);
-        // Route::post('/carian-laporan-individu', [LaporanIndividuController::class, 'search']);
-        Route::post('/kesalahan-berulang', [LaporanIndividuController::class, 'store']);
-        Route::put('/kesalahan-berulang/{auditId}', [LaporanIndividuController::class, 'update']);
-        Route::delete('/kesalahan-berulang/{auditId}', [LaporanIndividuController::class, 'destroy']);
+        // Ketidakpatuhan
+        Route::get('/hasil-carian/ketidakpatuhan/{idKakitangan}', [LaporanIndividuController::class, 'indexKetidakpatuhan']);
+        Route::post('/ketidakpatuhan', [LaporanIndividuController::class, 'storeKetidakpatuhan']);
+        Route::put('/ketidakpatuhan/{auditId}', [LaporanIndividuController::class, 'updateKetidakpatuhan']);
+        Route::delete('/ketidakpatuhan/{auditId}', [LaporanIndividuController::class, 'destroyKetidakpatuhan']);
 
         // Risiko Tinggi
-        Route::get('/hasil-carian/risiko-tinggi/{idKakitangan}', [LaporanRisikoTinggiController::class, 'index']);
-        Route::post('/risiko-tinggi', [LaporanRisikoTinggiController::class, 'store']);
-        Route::put('/risiko-tinggi/{auditId}', [LaporanRisikoTinggiController::class, 'update']);
-        Route::delete('/risiko-tinggi/{auditId}', [LaporanRisikoTinggiController::class, 'destroy']);
+        Route::get('/hasil-carian/risiko-tinggi/{idKakitangan}', [LaporanIndividuController::class, 'indexRisikoTinggi']);
+        Route::post('/risiko-tinggi', [LaporanIndividuController::class, 'storeRisikoTinggi']);
+        Route::put('/risiko-tinggi/{risikoId}', [LaporanIndividuController::class, 'updateRisikoTinggi']);
+        Route::delete('/risiko-tinggi/{risikoId}', [LaporanIndividuController::class, 'destroyRisikoTinggi']);
     });
 
     // Laporan Kumulatif
     Route::prefix('laporan-kumulatif')->group(function () {
-        Route::get('/kesalahan-berulang', [LaporanKumulatifController::class, 'indexKesalahanBerulang']);
+        Route::get('/ketidakpatuhan', [LaporanKumulatifController::class, 'indexKetidakpatuhan']);
         Route::get('/risiko-tinggi', [LaporanKumulatifController::class, 'indexRisikoTinggi']);
     });
 
