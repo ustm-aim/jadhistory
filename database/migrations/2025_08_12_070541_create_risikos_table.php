@@ -1,0 +1,38 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('risikos', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('kakitanganId')->constrained('kakitangans', 'id')->onDelete('cascade');
+            $table->foreignId('jawatanId')->constrained('jawatans', 'id');
+            $table->foreignId('wilayahId')->constrained('wilayahs', 'id');
+            $table->foreignId('cawanganId')->constrained('cawangans', 'id');
+            $table->foreignId('bahagianId')->constrained('bahagians', 'id');
+            $table->foreignId('jabatanId')->constrained('jabatans', 'id');
+            $table->foreignId('unitId')->constrained('units', 'id');
+            $table->foreignId('jenisAuditId')->constrained('jenis_audits', 'id');
+            $table->foreignId('skopSemakanId')->constrained('skop_semakans', 'id')->onDelete('cascade');
+            $table->date('tarikhRisiko'); 
+            $table->string('penemuanPerkara')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('risikos');
+    }
+};

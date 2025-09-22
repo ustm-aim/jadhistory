@@ -4,16 +4,20 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Audit;
+use App\Models\Risiko;
 
 class LaporanKumulatifController extends Controller
 {
     /**
-     * Display list of laporan kumulatif.
+     * Display list of laporan kumulatif ketidakpatuhan.
      */
-    public function index()
+    public function indexKetidakpatuhan()
     {
         $audits = Audit::with([
             'kakitangan' => function ($query) {
+                $query->withTrashed();
+            },
+            'jawatan' => function ($query) {
                 $query->withTrashed();
             },
             'wilayah' => function ($query) {
@@ -45,85 +49,90 @@ class LaporanKumulatifController extends Controller
             },
             'kriteriaKetidakpatuhan' => function ($query) {
                 $query->withTrashed();
-            }
-        ])
-        ->get();
+            },
+            'auditPeringatans' => fn($query) => $query->select(
+                'id', 
+                'auditId', 
+                'notisPeringatanFile', 
+                'notisPeringatanPath',
+                'tarikhSuratDikeluarkan', 
+                'peringkat'
+            ),
+        ])->get();
 
         return response()->json($audits, 200);
     }
 
     /**
+     * Display list of laporan kumulatif ketidakpatuhan.
+     */
+    public function indexRisikoTinggi()
+    {
+        $risikos = Risiko::with([
+            'kakitangan' => function ($query) {
+                $query->withTrashed();
+            },
+            'jawatan' => function ($query) {
+                $query->withTrashed();
+            },
+            'wilayah' => function ($query) {
+                $query->withTrashed();
+            },
+            'cawangan' => function ($query) {
+                $query->withTrashed();
+            },
+            'bahagian' => function ($query) {
+                $query->withTrashed();
+            },
+            'jabatan' => function ($query) {
+                $query->withTrashed();
+            },
+            'unit' => function ($query) {
+                $query->withTrashed();
+            },
+            'jenisAudit' => function ($query) {
+                $query->withTrashed();
+            },
+            'skopSemakan' => function ($query) {
+                $query->withTrashed();
+            },
+            'risikoPeringatans' => fn($query) => $query->select(
+                'id', 
+                'risikoId', 
+                'notisPeringatanFile', 
+                'notisPeringatanPath',
+                'tarikhSuratDikeluarkan', 
+                'peringkat'
+            ),
+        ])->get();
+
+        return response()->json($risikos, 200);
+    }
+
+    /**
      * Search for ketidakpatuhan kakitangan.
      */
-    public function search(Request $request)
-    {
-        $searchKetidakpatuhanKakitanganInput = $request->all();
+    // public function search(Request $request)
+    // {
+    //     $searchKetidakpatuhanKakitanganInput = $request->all();
 
-        // Build the query based on provided input request
-        $query = Audit::query();
+    //     // Build the query based on provided input request
+    //     $query = Audit::query();
 
-        foreach ($searchKetidakpatuhanKakitanganInput as $key => $value) {
-            if ($value !== null && $value !== '') {
-                $query->where($key, '=', $value);
-            }
-        }
+    //     foreach ($searchKetidakpatuhanKakitanganInput as $key => $value) {
+    //         if ($value !== null && $value !== '') {
+    //             $query->where($key, '=', $value);
+    //         }
+    //     }
 
-        // Get the audits based on the provided search filter
-        $audits = $query->paginate(10);
+    //     // Get the audits based on the provided search filter
+    //     $audits = $query->paginate(10);
 
-        // Check if there are any matching records
-        if ($audits->isEmpty()) {
-            return response()->json(['error' => 'Tiada rekod laporan ketidakpatuhan ditemui'], 400);
-        }
+    //     // Check if there are any matching records
+    //     if ($audits->isEmpty()) {
+    //         return response()->json(['error' => 'Tiada rekod laporan ketidakpatuhan ditemui'], 400);
+    //     }
 
-        return response()->json($audits);
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
+    //     return response()->json($audits);
+    // }
 }

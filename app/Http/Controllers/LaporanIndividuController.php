@@ -3,24 +3,48 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Audit;
 use App\Models\Kakitangan;
+use App\Models\Audit;
+use App\Models\AuditPeringatan;
+use App\Models\Risiko;
+use App\Models\RisikoPeringatan;
 
 class LaporanIndividuController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of ketidakpatuhan.
+     * Note: $idKakitangan is not the PK of kakitangan tables
      */
-    public function index(Request $request, string $idKakitangan)
+    public function indexKetidakpatuhan(string $idKakitangan)
     {
-        // Get table kakitangans data based on the $idKakitangan
+        // Get audit & audit peringatan of kakitangan based on idKakitangan
         $kakitangan = Kakitangan::where('idKakitangan', $idKakitangan)
             ->first();
 
-        // Get audits related to the kakitangan
-        $senaraiKetidakpatuhanKakitangan = $kakitangan->audits()
+        // Get audit & audit peringatan related to the kakitangan
+        $senaraiKetidakpatuhan = Audit::where('kakitanganId', $kakitangan->id)
+            ->select(
+                'id', 
+                'kakitanganId', 
+                'jawatanId',
+                'wilayahId', 
+                'cawanganId', 
+                'bahagianId', 
+                'jabatanId', 
+                'unitId', 
+                'jenisAuditId', 
+                'skopSemakanId', 
+                'skopKriteriaId', 
+                'aktivitiSemakanId', 
+                'kriteriaKetidakpatuhanId',
+                'tahapRisikoAudit',
+                'kesalahanBerulang',
+                'tarikhAudit',
+                'catatanAudit',
+            )
             ->with([
                 'kakitangan' => fn($query) => $query->withTrashed(),
+                'jawatan' => fn($query) => $query->withTrashed(),
                 'wilayah' => fn($query) => $query->withTrashed(),
                 'cawangan' => fn($query) => $query->withTrashed(),
                 'bahagian' => fn($query) => $query->withTrashed(),
@@ -31,107 +55,41 @@ class LaporanIndividuController extends Controller
                 'skopKriteria' => fn($query) => $query->withTrashed(),
                 'aktivitiSemakan' => fn($query) => $query->withTrashed(),
                 'kriteriaKetidakpatuhan' => fn($query) => $query->withTrashed(),
+                'auditPeringatans' => fn($query) => $query->select(
+                    'id', 
+                    'auditId', 
+                    'notisPeringatanFile', 
+                    'notisPeringatanPath',
+                    'tarikhSuratDikeluarkan', 
+                    'peringkat'
+                ),
             ])
             ->get();
 
+            // Append full URL to each file
+            $senaraiKetidakpatuhan->each(function ($audit) {
+                $audit->auditPeringatans->each(function ($peringatan) {
+                    if ($peringatan->notisPeringatanPath) {
+                        $peringatan->fileUrl = asset('storage/' . $peringatan->notisPeringatanPath);
+                    }
+                });
+            });
+
         return response()->json([
-            'senaraiKetidakpatuhanKakitangan' => $senaraiKetidakpatuhanKakitangan,
+            'senaraiKetidakpatuhan' => $senaraiKetidakpatuhan,
         ], 200);
     }
-
+ 
     /**
-     * Search through storage.
+     * Store a newly created ketidakpatuhan.
      */
-
-    public function search(Request $request)
-    {
-        // Get search input request
-        // $searchInput = $request -> input('searchInput');
-
-        // if ($searchInput) {
-        //     $kakitangans = Kakitangan::where('idKakitangan', 'LIKE', '%' . $searchInput . '%')
-        //         ->orWhere('namaKakitangan', 'LIKE', '%' . $searchInput . '%')
-        //         ->paginate(10);
-
-        //         return response()->json($kakitangans, 200);
-        // } else {
-        //     return response()->json(['error' => 'Search input is required'], 400);
-        // }
-
-        // $searchKakitanganInput = $request->searchKakitanganInput;
-
-        // if ($searchKakitanganInput) {
-        //     // Get kakitangan based on searchKakitanganInput
-        //     $kakitangans = Kakitangan::where('idKakitangan', 'LIKE', '%' . $searchKakitanganInput . '%')->get();
-
-        //     if ($kakitangans) {
-        //         // Kakitangan information
-        //         $kakitangan = $kakitangans->first();
-
-        //         // Audit data for kakitangan
-        //         $senaraiKetidakpatuhanKakitangan = $kakitangan->audits()
-        //             ->with([
-        //                 'kakitangan' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'wilayah' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'cawangan' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'bahagian' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'jabatan' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'unit' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'jenisAudit' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'skopSemakan' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'skopKriteria' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'aktivitiSemakan' => function ($query) {
-        //                     $query->withTrashed();
-        //                 },
-        //                 'kriteriaKetidakpatuhan' => function ($query) {
-        //                     $query->withTrashed();
-        //                 }
-        //             ])->get();
-
-        //         return response()->json([
-        //             'maklumatKakitangan' => [
-        //                 'id' => $kakitangan->id,
-        //                 'idKakitangan' => $kakitangan->idKakitangan,
-        //                 'namaKakitangan' => $kakitangan->namaKakitangan,
-        //             ],
-        //             'senaraiKetidakpatuhanKakitangan' => $senaraiKetidakpatuhanKakitangan,
-        //         ], 200);
-        //     } else {
-        //         return response()->json(['error' => 'Tiada Maklumat Kakitangan Ditemui'], 400);
-        //     }
-        // } else {
-        //     return response()->json(['error' => 'Tiada medan data'], 400);
-        // }
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function storeKetidakpatuhan(Request $request)
     {
         $request->validate([
             'kakitanganId' => ['required'],
+            'jawatanId' => ['required'],
             'wilayahId' => ['required'],
             'cawanganId' => ['required'],
-            'jawatanKakitangan' => ['required', 'string', 'max:255'],
             'bahagianId' => ['required'],
             'jabatanId' => ['required'],
             'unitId' => ['required'],
@@ -144,12 +102,30 @@ class LaporanIndividuController extends Controller
             'tahapRisikoAudit' => ['required'],
             'kesalahanBerulang' => ['required'],
             'catatanAudit' => ['nullable', 'string', 'max:255'],
+
+            // Notis peringatan conditional group
+            'notisPeringatan' => ['nullable', 'array'],
+            'notisPeringatan.*.notisPeringatanFile' => [
+                'required_with:notisPeringatan.*.tarikhSuratDikeluarkan,notisPeringatan.*.peringkat',
+                'file',
+                'mimes:pdf,jpg,jpeg,png',
+                'max:10240'
+            ],
+            'notisPeringatan.*.tarikhSuratDikeluarkan' => [
+                'required_with:notisPeringatan.*.notisPeringatanFile,notisPeringatan.*.peringkat',
+                'date'
+            ],
+            'notisPeringatan.*.peringkat' => [
+                'required_with:notisPeringatan.*.notisPeringatanFile,notisPeringatan.*.tarikhSuratDikeluarkan',
+                'string',
+                'max:255'
+            ],
         ]);
 
         $existingAudits = Audit::where('kakitanganId', $request->kakitanganId)
+            ->where('jawatanId', $request->jawatanId)
             ->where('wilayahId', $request->wilayahId)
             ->where('cawanganId', $request->cawanganId)
-            ->where('jawatanKakitangan', $request->jawatanKakitangan)
             ->where('bahagianId', $request->bahagianId)
             ->where('jabatanId', $request->jabatanId)
             ->where('unitId', $request->unitId)
@@ -170,9 +146,9 @@ class LaporanIndividuController extends Controller
         } else {
             $audits = Audit::create([
                 'kakitanganId' => $request->kakitanganId,
+                'jawatanId' => $request->jawatanId,
                 'wilayahId' => $request->wilayahId,
                 'cawanganId' => $request->cawanganId,
-                'jawatanKakitangan' => strtoupper($request->jawatanKakitangan),
                 'bahagianId' => $request->bahagianId,
                 'jabatanId' => $request->jabatanId,
                 'unitId' => $request->unitId,
@@ -186,6 +162,24 @@ class LaporanIndividuController extends Controller
                 'kesalahanBerulang' => $request->kesalahanBerulang,
                 'catatanAudit' => strtoupper($request->catatanAudit ?? 'N/A'), // Default to 'N/A' if not provided
             ]);
+            
+            if ($request->has('notisPeringatan') && is_array($request->notisPeringatan) && count($request->notisPeringatan)) {
+                foreach ($request->notisPeringatan as $item) {
+                    $file = $item['notisPeringatanFile'];
+
+                    // Stores in storage/app/public/notis-peringatan/ketidakpatuhan
+                    $storedPath = $file->store('notis-peringatan/ketidakpatuhan', 'public');
+
+                    AuditPeringatan::create([
+                        'auditId' => $audits->id,
+                        'notisPeringatanFile' => $file->getClientOriginalName(),
+                        'notisPeringatanPath' => $storedPath,
+                        'mimeType' => $file->getClientMimeType(),
+                        'tarikhSuratDikeluarkan' => $item['tarikhSuratDikeluarkan'],
+                        'peringkat' => $item['peringkat'],
+                    ]);
+                }
+            }
 
             return response()->json([
                 'success' => 'Ketidakpatuhan kakitangan berjaya ditambah',
@@ -195,9 +189,9 @@ class LaporanIndividuController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified ketidakpatuhan resource.
      */
-    public function update(Request $request, string $auditId)
+    public function updateKetidakpatuhan(Request $request, string $auditId)
     {
         $audit = Audit::find($auditId);
 
@@ -320,18 +314,203 @@ class LaporanIndividuController extends Controller
         ], 200);
     }
 
-
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified ketidakpatuhan resource.
      */
-    public function destroy(string $auditId)
+    public function destroyKetidakpatuhan(string $auditId)
     {
         $audit = Audit::find($auditId);
 
         if ($audit) {
-            return response()->json(['success' => 'Maklumat ketidakpatuhan kakitangan berjaya dipadam', Audit::destroy(($auditId))], 200);
+            // Delete audit (parent) & audit peringatan (child)
+            $audit->delete();
+            
+            return response()->json([
+                'success' => 'Maklumat ketidakpatuhan kakitangan berjaya dipadam',
+            ], 200);
+        }
+
+        return response()->json([
+            'error' => 'Maklumat ketidakpatuhan kakitangan tidak ditemui'
+        ], 404);
+    }
+
+    /**
+     * Display a listing of risiko tinggi.
+     * Note: $idKakitangan is not the PK of kakitangan tables
+     */
+    public function indexRisikoTinggi(string $idKakitangan)
+    {
+        // Get risiko & risiko peringatan of kakitangan based on idKakitangan
+        $kakitangan = Kakitangan::where('idKakitangan', $idKakitangan)
+            ->first();
+
+        // Get audit & audit peringatan related to the kakitangan
+        $senaraiRisikoTinggiKakitangan = Risiko::where('kakitanganId', $kakitangan->id)
+            ->select(
+                'id', 
+                'kakitanganId', 
+                'jawatanId',
+                'wilayahId', 
+                'cawanganId', 
+                'bahagianId', 
+                'jabatanId', 
+                'unitId', 
+                'jenisAuditId', 
+                'skopSemakanId', 
+                'tarikhRisiko',
+                'penemuanPerkara',
+            )
+            ->with([
+                'kakitangan' => fn($query) => $query->withTrashed(),
+                'jawatan' => fn($query) => $query->withTrashed(),
+                'wilayah' => fn($query) => $query->withTrashed(),
+                'cawangan' => fn($query) => $query->withTrashed(),
+                'bahagian' => fn($query) => $query->withTrashed(),
+                'jabatan' => fn($query) => $query->withTrashed(),
+                'unit' => fn($query) => $query->withTrashed(),
+                'jenisAudit' => fn($query) => $query->withTrashed(),
+                'skopSemakan' => fn($query) => $query->withTrashed(),
+                'risikoPeringatans' => fn($query) => $query->select(
+                    'id', 
+                    'risikoId', 
+                    'notisPeringatanFile', 
+                    'notisPeringatanPath',
+                    'tarikhSuratDikeluarkan', 
+                    'peringkat'
+                ),
+            ])
+            ->get();
+
+        // Append full URL to each file
+        $senaraiRisikoTinggiKakitangan->each(function ($risiko) {
+            $risiko->risikoPeringatans->each(function ($peringatan) {
+                if ($peringatan->notisPeringatanPath) {
+                    $peringatan->fileUrl = asset('storage/' . $peringatan->notisPeringatanPath);
+                }
+            });
+        });
+
+        return response()->json([
+            'senaraiRisikoTinggi' => $senaraiRisikoTinggiKakitangan,
+        ], 200);
+    }
+
+    /**
+     * Store a newly created risiko tinggi.
+     */
+    public function storeRisikoTinggi(Request $request)
+    {
+        $request->validate([
+            'kakitanganId' => ['required'],
+            'jawatanId' => ['required'],
+            'wilayahId' => ['required'],
+            'cawanganId' => ['required'],
+            'bahagianId' => ['required'],
+            'jabatanId' => ['required'],
+            'unitId' => ['required'],
+            'tarikhRisiko' => ['required', 'date'],
+            'jenisAuditId' => ['required'],
+            'skopSemakanId' => ['required'],
+            'penemuanPerkara' => ['nullable', 'string', 'max:255'],
+
+            // Notis peringatan conditional group
+            'notisPeringatan' => ['nullable', 'array'],
+            'notisPeringatan.*.notisPeringatanFile' => [
+                'required_with:notisPeringatan.*.tarikhSuratDikeluarkan,notisPeringatan.*.peringkat',
+                'file',
+                 
+                'max:10240'
+            ],
+            'notisPeringatan.*.tarikhSuratDikeluarkan' => [
+                'required_with:notisPeringatan.*.notisPeringatanFile,notisPeringatan.*.peringkat',
+                'date'
+            ],
+            'notisPeringatan.*.peringkat' => [
+                'required_with:notisPeringatan.*.notisPeringatanFile,notisPeringatan.*.tarikhSuratDikeluarkan',
+                'string',
+                'max:255'
+            ],
+        ]);
+
+        $existingRisikos = Risiko::where('kakitanganId', $request->kakitanganId)
+            ->where('jawatanId', $request->jawatanId)
+            ->where('wilayahId', $request->wilayahId)
+            ->where('cawanganId', $request->cawanganId)
+            ->where('bahagianId', $request->bahagianId)
+            ->where('jabatanId', $request->jabatanId)
+            ->where('unitId', $request->unitId)
+            ->where('jenisAuditId', $request->jenisAuditId)
+            ->where('skopSemakanId', $request->skopSemakanId)
+            ->where('tarikhRisiko', $request->tarikhAudit)
+            ->exists();
+
+        if ($existingRisikos) {
+            return response()->json([
+                'error' => 'Tidak dapat merekodkan risiko kakitangan ini. Risiko kakitangan telah wujud.'
+            ], 400);
         } else {
-            return response()->json(['error' => 'Maklumat ketidakpatuhan kakitangan tidak ditemui'], 404);
+            $risiko = Risiko::create([
+                'kakitanganId' => $request->kakitanganId,
+                'jawatanId' => $request->jawatanId,
+                'wilayahId' => $request->wilayahId,
+                'cawanganId' => $request->cawanganId,
+                'bahagianId' => $request->bahagianId,
+                'jabatanId' => $request->jabatanId,
+                'unitId' => $request->unitId,
+                'tarikhRisiko' => $request->tarikhRisiko,
+                'jenisAuditId' => $request->jenisAuditId,
+                'skopSemakanId' => $request->skopSemakanId,
+                'skopKriteriaId' => $request->skopKriteriaId,
+                'penemuanPerkara' => strtoupper($request->penemuanPerkara ?? 'N/A'), // Default to 'N/A' if not provided
+            ]);
+            
+            if ($request->has('notisPeringatan') && is_array($request->notisPeringatan) && count($request->notisPeringatan)) {
+                foreach ($request->notisPeringatan as $item) {
+                    $file = $item['notisPeringatanFile'];
+
+                    // Check file type and file limit
+
+
+                    // Stores in storage/app/public/notis-peringatan/risiko-tinggi
+                    $storedPath = $file->store('notis-peringatan/risiko-tinggi', 'public');
+
+                    RisikoPeringatan::create([
+                        'risikoId' => $risiko->id,
+                        'notisPeringatanFile' => $file->getClientOriginalName(),
+                        'notisPeringatanPath' => $storedPath,
+                        'mimeType' => $file->getClientMimeType(),
+                        'tarikhSuratDikeluarkan' => $item['tarikhSuratDikeluarkan'],
+                        'peringkat' => $item['peringkat'],
+                    ]);
+                }
+            }
+
+            return response()->json([
+                'success' => 'Risiko tinggi berjaya ditambah',
+                $risiko
+            ], 200);
+        }
+    }
+
+    /**
+     * Remove the specified risiko tinggi resource.
+     */
+    public function destroyRisikoTinggi(string $risikoId)
+    {
+        $risiko = Risiko::find($risikoId);
+
+        if ($risiko) {
+            // Delete risiko (parent) & risiko peringatan (child)
+            $risiko->delete();
+
+            return response()->json([
+                'success' => 'Maklumat risiko tinggi kakitangan berjaya dipadam', 
+            ], 200);
+        } else {
+            return response()->json([
+                'error' => 'Maklumat risiko tinggi kakitangan tidak ditemui'
+            ], 404);
         }
     }
 }

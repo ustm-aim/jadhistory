@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Audit extends Model
 {
@@ -12,6 +13,7 @@ class Audit extends Model
 
     protected $fillable = [
         'kakitanganId',
+        'jawatanId',
         'wilayahId',
         'cawanganId',
         'bahagianId',
@@ -26,12 +28,16 @@ class Audit extends Model
         'kesalahanBerulang',
         'tarikhAudit',
         'catatanAudit',
-        'jawatanKakitangan'
     ];
 
     public function kakitangan(): BelongsTo
     {
         return $this->belongsTo(Kakitangan::class, 'kakitanganId', 'id');
+    }
+
+    public function jawatan(): BelongsTo
+    {
+        return $this->belongsTo(Jawatan::class, 'jawatanId', 'id');
     }
 
     public function wilayah(): BelongsTo
@@ -82,5 +88,18 @@ class Audit extends Model
     public function kriteriaKetidakpatuhan(): BelongsTo
     {
         return $this->belongsTo(KriteriaKetidakpatuhan::class, 'kriteriaKetidakpatuhanId', 'id');
+    }
+
+    public function auditPeringatans(): HasMany
+    {
+        return $this->hasMany(AuditPeringatan::class, 'auditId', 'id');
+    }
+
+    // Delete audit peringatan (child) when audit (parent) deleted
+    protected static function booted()
+    {
+        static::deleting(function ($audit) {
+            $audit->auditPeringatans->each->delete();
+        });
     }
 }
