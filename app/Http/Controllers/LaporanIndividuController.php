@@ -27,6 +27,7 @@ class LaporanIndividuController extends Controller
                 'id', 
                 'kakitanganId', 
                 'jawatanId',
+                'jawatanKakitangan',
                 'wilayahId', 
                 'cawanganId', 
                 'bahagianId', 
