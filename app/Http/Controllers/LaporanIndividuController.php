@@ -205,13 +205,12 @@ class LaporanIndividuController extends Controller
         // Check changes in request
         $requestData = $request->only([
             'kakitanganId',
+            'jawatanId',
             'wilayahId',
             'cawanganId',
-            'jawatanKakitangan',
             'bahagianId',
             'jabatanId',
             'unitId',
-            'tarikhAudit',
             'jenisAuditId',
             'skopSemakanId',
             'skopKriteriaId',
@@ -219,17 +218,18 @@ class LaporanIndividuController extends Controller
             'kriteriaKetidakpatuhanId',
             'tahapRisikoAudit',
             'kesalahanBerulang',
+            'tarikhAudit',
             'catatanAudit',
         ]);
 
         $currentData = [
+            'kakitanganId' => $audit->kakitanganId,
+            'jawatanId' => $audit->jawatanId,
             'wilayahId' => $audit->wilayahId,
             'cawanganId' => $audit->cawanganId,
-            'jawatanKakitangan' => $audit->jawatanKakitangan,
             'bahagianId' => $audit->bahagianId,
             'jabatanId' => $audit->jabatanId,
             'unitId' => $audit->unitId,
-            'tarikhAudit' => $audit->tarikhAudit,
             'jenisAuditId' => $audit->jenisAuditId,
             'skopSemakanId' => $audit->skopSemakanId,
             'skopKriteriaId' => $audit->skopKriteriaId,
@@ -237,6 +237,7 @@ class LaporanIndividuController extends Controller
             'kriteriaKetidakpatuhanId' => $audit->kriteriaKetidakpatuhanId,
             'tahapRisikoAudit' => $audit->tahapRisikoAudit,
             'kesalahanBerulang' => $audit->kesalahanBerulang,
+            'tarikhAudit' => $audit->tarikhAudit,
             'catatanAudit' => $audit->catatanAudit,
         ];
 
@@ -247,32 +248,32 @@ class LaporanIndividuController extends Controller
         }
 
         $request->validate([
-            'wilayahId' => ['required'],
-            'cawanganId' => ['required'],
-            'jawatanKakitangan' => ['required', 'string', 'max:255'],
-            'bahagianId' => ['required'],
-            'jabatanId' => ['required'],
-            'unitId' => ['required'],
-            'tarikhAudit' => ['required', 'date'],
-            'jenisAuditId' => ['required'],
-            'skopSemakanId' => ['required'],
-            'skopKriteriaId' => ['required'],
-            'aktivitiSemakanId' => ['required'],
-            'kriteriaKetidakpatuhanId' => ['required'],
-            'tahapRisikoAudit' => ['required'],
-            'kesalahanBerulang' => ['required'],
-            'catatanAudit' => ['nullable', 'string', 'max:255'],
+            'kakitanganId' => ['sometimes', 'required'],
+            'jawatanId' => ['sometimes', 'required'],
+            'wilayahId' => ['sometimes', 'required'],
+            'cawanganId' => ['sometimes', 'required'],
+            'bahagianId' => ['sometimes', 'required'],
+            'jabatanId' => ['sometimes', 'required'],
+            'unitId' => ['sometimes', 'required'],
+            'jenisAuditId' => ['sometimes', 'required'],
+            'skopSemakanId' => ['sometimes', 'required'],
+            'skopKriteriaId' => ['sometimes', 'required'],
+            'aktivitiSemakanId' => ['sometimes', 'required'],
+            'kriteriaKetidakpatuhanId' => ['sometimes', 'required'],
+            'tahapRisikoAudit' => ['sometimes', 'required'],
+            'kesalahanBerulang' => ['sometimes', 'required'],
+            'tarikhAudit' => ['sometimes', 'required', 'date'],
+            'catatanAudit' => ['sometimes', 'nullable', 'string', 'max:255'],
         ]);
 
         // Check if the updated data matches any other row
         $existingAudits = Audit::where('kakitanganId', $request->kakitanganId)
+            ->where('jawatanId', $request->jawatanId)
             ->where('wilayahId', $request->wilayahId)
             ->where('cawanganId', $request->cawanganId)
-            ->where('jawatanKakitangan', $request->jawatanKakitangan)
             ->where('bahagianId', $request->bahagianId)
             ->where('jabatanId', $request->jabatanId)
             ->where('unitId', $request->unitId)
-            ->where('tarikhAudit', $request->tarikhAudit)
             ->where('jenisAuditId', $request->jenisAuditId)
             ->where('skopSemakanId', $request->skopSemakanId)
             ->where('skopKriteriaId', $request->skopKriteriaId)
@@ -280,6 +281,8 @@ class LaporanIndividuController extends Controller
             ->where('kriteriaKetidakpatuhanId', $request->kriteriaKetidakpatuhanId)
             ->where('tahapRisikoAudit', $request->tahapRisikoAudit)
             ->where('kesalahanBerulang', $request->kesalahanBerulang)
+            ->where('tarikhAudit', $request->tarikhAudit)
+            ->where('catatanAudit', $request->catatanAudit)
             ->exists();
 
         if ($existingAudits) {
@@ -290,20 +293,21 @@ class LaporanIndividuController extends Controller
 
         // Apply changes and save
         $audit->fill([
+            'kakitanganId' => $request->kakitanganId,
+            'jawatanId' => $request->jawatanId,
             'wilayahId' => $request->wilayahId,
             'cawanganId' => $request->cawanganId,
-            'jawatanKakitangan' => strtoupper($request->jawatanKakitangan),
             'bahagianId' => $request->bahagianId,
             'jabatanId' => $request->jabatanId,
             'unitId' => $request->unitId,
-            'tarikhAudit' => $request->tarikhAudit,
             'jenisAuditId' => $request->jenisAuditId,
             'skopSemakanId' => $request->skopSemakanId,
-            'skopKriteriaId' => $request->skopKriteriaId,
             'aktivitiSemakanId' => $request->aktivitiSemakanId,
             'kriteriaKetidakpatuhanId' => $request->kriteriaKetidakpatuhanId,
             'tahapRisikoAudit' => $request->tahapRisikoAudit,
             'kesalahanBerulang' => $request->kesalahanBerulang,
+            'tarikhAudit' => $request->tarikhAudit,
+            'skopKriteriaId' => $request->skopKriteriaId,
             'catatanAudit' => strtoupper($request->catatanAudit ?? 'N/A'), // Default to 'N/A' if not provided
         ]);
 
