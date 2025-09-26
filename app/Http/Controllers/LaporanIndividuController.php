@@ -196,6 +196,8 @@ class LaporanIndividuController extends Controller
     {
         $audit = Audit::find($auditId);
 
+        $kakitanganId = $audit->kakitanganId;
+
         if (!$audit) {
             return response()->json([
                 'error' => 'Ketidakpatuhan kakitangan tidak dijumpai.'
@@ -204,7 +206,6 @@ class LaporanIndividuController extends Controller
 
         // Check changes in request
         $requestData = $request->only([
-            'kakitanganId',
             'jawatanId',
             'wilayahId',
             'cawanganId',
@@ -223,7 +224,6 @@ class LaporanIndividuController extends Controller
         ]);
 
         $currentData = [
-            'kakitanganId' => $audit->kakitanganId,
             'jawatanId' => $audit->jawatanId,
             'wilayahId' => $audit->wilayahId,
             'cawanganId' => $audit->cawanganId,
@@ -248,7 +248,6 @@ class LaporanIndividuController extends Controller
         }
 
         $request->validate([
-            'kakitanganId' => ['sometimes', 'required'],
             'jawatanId' => ['sometimes', 'required'],
             'wilayahId' => ['sometimes', 'required'],
             'cawanganId' => ['sometimes', 'required'],
@@ -267,7 +266,7 @@ class LaporanIndividuController extends Controller
         ]);
 
         // Check if the updated data matches any other row
-        $existingAudits = Audit::where('kakitanganId', $request->kakitanganId)
+        $existingAudits = Audit::where('kakitanganId', $kakitanganId)
             ->where('jawatanId', $request->jawatanId)
             ->where('wilayahId', $request->wilayahId)
             ->where('cawanganId', $request->cawanganId)
@@ -293,7 +292,6 @@ class LaporanIndividuController extends Controller
 
         // Apply changes and save
         $audit->fill([
-            'kakitanganId' => $request->kakitanganId,
             'jawatanId' => $request->jawatanId,
             'wilayahId' => $request->wilayahId,
             'cawanganId' => $request->cawanganId,
