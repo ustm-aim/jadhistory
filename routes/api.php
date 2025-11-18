@@ -8,6 +8,7 @@ use App\Http\Controllers\TetapanProfilController;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\LaporanIndividuController;
 use App\Http\Controllers\LaporanRisikoTinggiController;
+use App\Http\Controllers\NotisPeringatanController;
 use App\Http\Controllers\LaporanKumulatifController;
 use App\Http\Controllers\TetapanPenggunaController;
 use App\Http\Controllers\KakitanganController;
@@ -76,6 +77,8 @@ Route::middleware(['auth:sanctum', 'checkRole:1,2', 'checkAuditorStatus'])->grou
         Route::post('/ketidakpatuhan', [LaporanIndividuController::class, 'storeKetidakpatuhan']);
         Route::put('/ketidakpatuhan/{auditId}', [LaporanIndividuController::class, 'updateKetidakpatuhan']);
         Route::delete('/ketidakpatuhan/{auditId}', [LaporanIndividuController::class, 'destroyKetidakpatuhan']);
+        Route::post('/ketidakpatuhan/{auditId}/notis-peringatan', [NotisPeringatanController::class, 'storeNotisPeringatanKetidakpatuhan']);
+        Route::delete('/ketidakpatuhan/notis-peringatan/{auditPeringatanId}', [NotisPeringatanController::class, 'destroyNotisPeringatanKetidakpatuhan']);
 
         // Risiko Tinggi
         Route::get('/hasil-carian/risiko-tinggi/{idKakitangan}', [LaporanIndividuController::class, 'indexRisikoTinggi']);
