@@ -196,15 +196,15 @@ class LaporanIndividuController extends Controller
     {
         $audit = Audit::find($auditId);
 
-        $kakitanganId = $audit->kakitanganId;
-
         if (!$audit) {
             return response()->json([
                 'error' => 'Ketidakpatuhan kakitangan tidak dijumpai.'
             ], 404);
         }
 
-        // Check changes in request
+        $kakitanganId = $audit->kakitanganId;
+
+        // Collect request data for comparison
         $requestData = $request->only([
             'jawatanId',
             'wilayahId',
@@ -265,55 +265,30 @@ class LaporanIndividuController extends Controller
             'catatanAudit' => ['sometimes', 'nullable', 'string', 'max:255'],
         ]);
 
-        // Check if the updated data matches any other row
-        $existingAudits = Audit::where('kakitanganId', $kakitanganId)
-            ->where('jawatanId', $request->jawatanId)
-            ->where('wilayahId', $request->wilayahId)
-            ->where('cawanganId', $request->cawanganId)
-            ->where('bahagianId', $request->bahagianId)
-            ->where('jabatanId', $request->jabatanId)
-            ->where('unitId', $request->unitId)
-            ->where('jenisAuditId', $request->jenisAuditId)
-            ->where('skopSemakanId', $request->skopSemakanId)
-            ->where('skopKriteriaId', $request->skopKriteriaId)
-            ->where('aktivitiSemakanId', $request->aktivitiSemakanId)
-            ->where('kriteriaKetidakpatuhanId', $request->kriteriaKetidakpatuhanId)
-            ->where('tahapRisikoAudit', $request->tahapRisikoAudit)
-            ->where('kesalahanBerulang', $request->kesalahanBerulang)
-            ->where('tarikhAudit', $request->tarikhAudit)
-            ->where('catatanAudit', $request->catatanAudit)
-            ->exists();
-
-        if ($existingAudits) {
-            return response()->json([
-                'error' => 'Tidak dapat merekodkan ketidakpatuhan kakitangan ini. Ketidakpatuhan kakitangan telah wujud.'
-            ], 400);
-        }
-
-        // Apply changes and save
+        // Update audit record (if provided)
         $audit->fill([
-            'jawatanId' => $request->jawatanId,
-            'wilayahId' => $request->wilayahId,
-            'cawanganId' => $request->cawanganId,
-            'bahagianId' => $request->bahagianId,
-            'jabatanId' => $request->jabatanId,
-            'unitId' => $request->unitId,
-            'jenisAuditId' => $request->jenisAuditId,
-            'skopSemakanId' => $request->skopSemakanId,
-            'aktivitiSemakanId' => $request->aktivitiSemakanId,
-            'kriteriaKetidakpatuhanId' => $request->kriteriaKetidakpatuhanId,
-            'tahapRisikoAudit' => $request->tahapRisikoAudit,
-            'kesalahanBerulang' => $request->kesalahanBerulang,
-            'tarikhAudit' => $request->tarikhAudit,
-            'skopKriteriaId' => $request->skopKriteriaId,
-            'catatanAudit' => strtoupper($request->catatanAudit ?? 'N/A'), // Default to 'N/A' if not provided
+            'jawatanId' => $request->jawatanId ?? $audit->jawatanId,
+            'wilayahId' => $request->wilayahId ?? $audit->wilayahId,
+            'cawanganId' => $request->cawanganId ?? $audit->cawanganId,
+            'bahagianId' => $request->bahagianId ?? $audit->bahagianId,
+            'jabatanId' => $request->jabatanId ?? $audit->jabatanId,
+            'unitId' => $request->unitId ?? $audit->unitId,
+            'jenisAuditId' => $request->jenisAuditId ?? $audit->jenisAuditId,
+            'skopSemakanId' => $request->skopSemakanId ?? $audit->skopSemakanId,
+            'aktivitiSemakanId' => $request->aktivitiSemakanId ?? $audit->aktivitiSemakanId,
+            'kriteriaKetidakpatuhanId' => $request->kriteriaKetidakpatuhanId ?? $audit->kriteriaKetidakpatuhanId,
+            'tahapRisikoAudit' => $request->tahapRisikoAudit ?? $audit->tahapRisikoAudit,
+            'kesalahanBerulang' => $request->kesalahanBerulang ?? $audit->kesalahanBerulang,
+            'tarikhAudit' => $request->tarikhAudit ?? $audit->tarikhAudit,
+            'skopKriteriaId' => $request->skopKriteriaId ?? $audit->skopKriteriaId,
+            'catatanAudit' => strtoupper($request->catatanAudit ?? $audit->catatanAudit),
         ]);
 
         $audit->save();
 
         return response()->json([
             'success' => 'Ketidakpatuhan kakitangan berjaya dikemas kini',
-            $audit
+            'audit' => $audit
         ], 200);
     }
 
