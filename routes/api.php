@@ -85,6 +85,8 @@ Route::middleware(['auth:sanctum', 'checkRole:1,2', 'checkAuditorStatus'])->grou
         Route::post('/risiko-tinggi', [LaporanIndividuController::class, 'storeRisikoTinggi']);
         Route::put('/risiko-tinggi/{risikoId}', [LaporanIndividuController::class, 'updateRisikoTinggi']);
         Route::delete('/risiko-tinggi/{risikoId}', [LaporanIndividuController::class, 'destroyRisikoTinggi']);
+        Route::post('/risiko-tinggi/{risikoId}/notis-peringatan', [NotisPeringatanController::class, 'storeNotisPeringatanKetidakpatuhan']);
+        Route::delete('/risiko-tinggi/notis-peringatan/{risikoPeringatanId}', [NotisPeringatanController::class, 'destroyNotisPeringatanKetidakpatuhan']);
     });
 
     // Laporan Kumulatif
