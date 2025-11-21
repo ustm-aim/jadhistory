@@ -204,7 +204,7 @@ class LaporanIndividuController extends Controller
 
         $kakitanganId = $audit->kakitanganId;
 
-        // Collect request data for comparison
+        // Check changes in request
         $requestData = $request->only([
             'jawatanId',
             'wilayahId',
@@ -265,30 +265,55 @@ class LaporanIndividuController extends Controller
             'catatanAudit' => ['sometimes', 'nullable', 'string', 'max:255'],
         ]);
 
-        // Update audit record (if provided)
+        // Check if the updated data matches any other row
+        $existingAudits = Audit::where('kakitanganId', $kakitanganId)
+            ->where('jawatanId', $request->jawatanId)
+            ->where('wilayahId', $request->wilayahId)
+            ->where('cawanganId', $request->cawanganId)
+            ->where('bahagianId', $request->bahagianId)
+            ->where('jabatanId', $request->jabatanId)
+            ->where('unitId', $request->unitId)
+            ->where('jenisAuditId', $request->jenisAuditId)
+            ->where('skopSemakanId', $request->skopSemakanId)
+            ->where('skopKriteriaId', $request->skopKriteriaId)
+            ->where('aktivitiSemakanId', $request->aktivitiSemakanId)
+            ->where('kriteriaKetidakpatuhanId', $request->kriteriaKetidakpatuhanId)
+            ->where('tahapRisikoAudit', $request->tahapRisikoAudit)
+            ->where('kesalahanBerulang', $request->kesalahanBerulang)
+            ->where('tarikhAudit', $request->tarikhAudit)
+            ->where('catatanAudit', $request->catatanAudit)
+            ->exists();
+
+        if ($existingAudits) {
+            return response()->json([
+                'error' => 'Tidak dapat merekodkan ketidakpatuhan kakitangan ini. Ketidakpatuhan kakitangan telah wujud.'
+            ], 400);
+        }
+
+        // Apply changes and save
         $audit->fill([
-            'jawatanId' => $request->jawatanId ?? $audit->jawatanId,
-            'wilayahId' => $request->wilayahId ?? $audit->wilayahId,
-            'cawanganId' => $request->cawanganId ?? $audit->cawanganId,
-            'bahagianId' => $request->bahagianId ?? $audit->bahagianId,
-            'jabatanId' => $request->jabatanId ?? $audit->jabatanId,
-            'unitId' => $request->unitId ?? $audit->unitId,
-            'jenisAuditId' => $request->jenisAuditId ?? $audit->jenisAuditId,
-            'skopSemakanId' => $request->skopSemakanId ?? $audit->skopSemakanId,
-            'aktivitiSemakanId' => $request->aktivitiSemakanId ?? $audit->aktivitiSemakanId,
-            'kriteriaKetidakpatuhanId' => $request->kriteriaKetidakpatuhanId ?? $audit->kriteriaKetidakpatuhanId,
-            'tahapRisikoAudit' => $request->tahapRisikoAudit ?? $audit->tahapRisikoAudit,
-            'kesalahanBerulang' => $request->kesalahanBerulang ?? $audit->kesalahanBerulang,
-            'tarikhAudit' => $request->tarikhAudit ?? $audit->tarikhAudit,
-            'skopKriteriaId' => $request->skopKriteriaId ?? $audit->skopKriteriaId,
-            'catatanAudit' => strtoupper($request->catatanAudit ?? $audit->catatanAudit),
+            'jawatanId' => $request->jawatanId,
+            'wilayahId' => $request->wilayahId,
+            'cawanganId' => $request->cawanganId,
+            'bahagianId' => $request->bahagianId,
+            'jabatanId' => $request->jabatanId,
+            'unitId' => $request->unitId,
+            'jenisAuditId' => $request->jenisAuditId,
+            'skopSemakanId' => $request->skopSemakanId,
+            'aktivitiSemakanId' => $request->aktivitiSemakanId,
+            'kriteriaKetidakpatuhanId' => $request->kriteriaKetidakpatuhanId,
+            'tahapRisikoAudit' => $request->tahapRisikoAudit,
+            'kesalahanBerulang' => $request->kesalahanBerulang,
+            'tarikhAudit' => $request->tarikhAudit,
+            'skopKriteriaId' => $request->skopKriteriaId,
+            'catatanAudit' => strtoupper($request->catatanAudit ?? 'N/A'), // Default to 'N/A' if not provided
         ]);
 
         $audit->save();
 
         return response()->json([
             'success' => 'Ketidakpatuhan kakitangan berjaya dikemas kini',
-            'audit' => $audit
+            'audit' => $audit 
         ], 200);
     }
 
@@ -391,24 +416,6 @@ class LaporanIndividuController extends Controller
             'jenisAuditId' => ['required'],
             'skopSemakanId' => ['required'],
             'penemuanPerkara' => ['nullable', 'string', 'max:255'],
-
-            // Notis peringatan conditional group
-            'notisPeringatan' => ['nullable', 'array'],
-            'notisPeringatan.*.notisPeringatanFile' => [
-                'required_with:notisPeringatan.*.tarikhSuratDikeluarkan,notisPeringatan.*.peringkat',
-                'file',
-                 
-                'max:10240'
-            ],
-            'notisPeringatan.*.tarikhSuratDikeluarkan' => [
-                'required_with:notisPeringatan.*.notisPeringatanFile,notisPeringatan.*.peringkat',
-                'date'
-            ],
-            'notisPeringatan.*.peringkat' => [
-                'required_with:notisPeringatan.*.notisPeringatanFile,notisPeringatan.*.tarikhSuratDikeluarkan',
-                'string',
-                'max:255'
-            ],
         ]);
 
         $existingRisikos = Risiko::where('kakitanganId', $request->kakitanganId)
@@ -469,6 +476,109 @@ class LaporanIndividuController extends Controller
                 $risiko
             ], 200);
         }
+    }
+
+    /**
+     * Update the specified risiko tinggi resource.
+     */
+    public function updateRisikoTinggi(Request $request, string $risikoId)
+    {
+        $risiko = Risiko::find($risikoId);
+
+        if (!$risiko) {
+            return response()->json([
+                'error' => 'Risiko tinggi kakitangan tidak dijumpai.'
+            ], 404);
+        }
+
+        $kakitanganId = $risiko->kakitanganId;
+
+        // Check changes in request
+        $requestData = $request->only([
+            'jawatanId',
+            'wilayahId',
+            'cawanganId',
+            'bahagianId',
+            'jabatanId',
+            'unitId',
+            'tarikhRisiko',
+            'jenisAuditId',
+            'skopSemakanId',
+            'penemuanPerkara',
+        ]);
+
+        $currentData = [
+            'jawatanId' => $risiko->jawatanId,
+            'wilayahId' => $risiko->wilayahId,
+            'cawanganId' => $risiko->cawanganId,
+            'bahagianId' => $risiko->bahagianId,
+            'jabatanId' => $risiko->jabatanId,
+            'unitId' => $risiko->unitId,
+            'tarikhRisiko' => $risiko->tarikhRisiko,
+            'jenisAuditId' => $risiko->jenisAuditId,
+            'skopSemakanId' => $risiko->skopSemakanId,
+            'penemuanPerkara' => $risiko->penemuanPerkara,
+        ];
+
+        if (empty(array_diff_assoc($requestData, $currentData))) {
+            return response()->json([
+                'error' => 'Tiada medan untuk dikemas kini.'
+            ], 400);
+        }
+
+        $request->validate([
+            'jawatanId' => ['sometimes', 'required'],
+            'wilayahId' => ['sometimes', 'required'],
+            'cawanganId' => ['sometimes', 'required'],
+            'bahagianId' => ['sometimes', 'required'],
+            'jabatanId' => ['sometimes', 'required'],
+            'unitId' => ['sometimes', 'required'],
+            'tarikhRisiko' => ['sometimes', 'required', 'date'],
+            'jenisAuditId' => ['sometimes', 'required'],
+            'skopSemakanId' => ['sometimes', 'required'],
+            'penemuanPerkara' => ['sometimes', 'nullable', 'string', 'max:255'],
+        ]);
+
+        // Check if the updated data matches any other row
+        $existingRisikos = Risiko::where('kakitanganId', $kakitanganId)
+            ->where('jawatanId', $request->jawatanId)
+            ->where('wilayahId', $request->wilayahId)
+            ->where('cawanganId', $request->cawanganId)
+            ->where('bahagianId', $request->bahagianId)
+            ->where('jabatanId', $request->jabatanId)
+            ->where('unitId', $request->unitId)
+            ->where('tarikhRisiko', $request->tarikhRisiko)
+            ->where('jenisAuditId', $request->jenisAuditId)
+            ->where('skopSemakanId', $request->skopSemakanId)
+            ->where('penemuanPerkara', $request->penemuanPerkara)
+            ->exists();
+
+        if ($existingRisikos) {
+            return response()->json([
+                'error' => 'Tidak dapat merekodkan risiko tinggi kakitangan ini. Risiko tinggi kakitangan telah wujud.'
+            ], 400);
+        }
+
+        // Apply changes and save
+        $risiko->fill([
+            'jawatanId' => $request->jawatanId,
+            'wilayahId' => $request->wilayahId,
+            'cawanganId' => $request->cawanganId,
+            'bahagianId' => $request->bahagianId,
+            'jabatanId' => $request->jabatanId,
+            'unitId' => $request->unitId,
+            'tarikhRisiko' => $request->tarikhRisiko,
+            'jenisAuditId' => $request->jenisAuditId,
+            'skopSemakanId' => $request->skopSemakanId,
+            'penemuanPerkara' => strtoupper($request->penemuanPerkara),
+        ]);
+
+        $risiko->save();
+
+        return response()->json([
+            'success' => 'Risiko tinggi kakitangan berjaya dikemas kini',
+            'risiko' => $risiko
+        ], 200);
     }
 
     /**
